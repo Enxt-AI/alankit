@@ -1,7 +1,7 @@
 import { Process, Processor } from '@nestjs/bull';
 import type { Job } from 'bull';
 import { PaymentService } from './payment.service';
-import { PinoNestLogger } from '@smc/logger';
+import { PinoNestLogger } from '@repo/logger';
 
 const service = 'payments-service';
 const ctx = 'PaymentWebhookProcessor';
@@ -17,7 +17,7 @@ export class PaymentWebhookProcessor {
     await this.paymentService.reconcileOrder(job.data.orderId);
   }
 
-  @Process({ name: 'cashfree-event', concurrency: 4 })
+  @Process({ name: 'ndps-event', concurrency: 4 })
   async handleWebhook(job: Job) {
     const eventType = job.data?.type || 'UNKNOWN';
     this.logger.log({ jobId: job.id, eventType }, `Processing webhook job ${job.id} of type: ${eventType}`);

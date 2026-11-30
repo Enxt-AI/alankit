@@ -1,12 +1,12 @@
 import { PrismaClient } from 'db-unlistedstock';
 import { AdminContextService } from '../common/admin-context.service';
-import { PinoNestLogger } from '@smc/logger';
+import { PinoNestLogger } from '@repo/logger';
 
 const logger = new PinoNestLogger('stocks-service', 'AuditMiddleware');
 
 /**
  * CMS models that should be audited
- * Note: StockBasket is excluded as it has explicit audit logging in BasketsService
+ * Note: StockBasket remains excluded for legacy basket records.
  */
 const CMS_MODELS = ['Stock', 'Blog', 'News', 'Faq', 'StaticPage'] as const;
 

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PinoNestLogger } from '@smc/logger';
+import { PinoNestLogger } from '@repo/logger';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
@@ -326,7 +326,6 @@ export class NotificationsService {
    * - Deletes notifications regardless of read/unread status.
    * - DB-only operation: no Redis invalidation needed (hot caches are short-lived: 60s TTL).
    */
-  @Cron('0 2 * * *')
   async cleanupOldNotifications() {
     this.logger.log(
       `Starting notification cleanup (retention: ${NotificationsService.RETENTION_DAYS} days)`,

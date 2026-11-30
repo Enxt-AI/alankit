@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bull';
 import { esignRedisOptions } from './orders/esign.config';
 import { AppController } from './app.controller';
@@ -12,7 +11,6 @@ import { AuthModule } from './auth/auth.module';
 import { GlobalJwtAuthGuard } from './auth/guards/global-jwt-auth.guard';
 import { StocksModule } from './stocks/stocks.module';
 import { UpcomingStocksModule } from './upcoming-stocks/upcoming-stocks.module';
-import { BasketsModule } from './baskets/baskets.module';
 import { OrdersModule } from './orders/orders.module';
 import { PortfolioModule } from './portfolio/portfolio.module';
 import { ContentModule } from './content/content.module';
@@ -28,8 +26,6 @@ import { AdminContextInterceptor } from './common/admin-context.interceptor';
 import { AuditModule } from './audit/audit.module';
 import { SettingsModule } from './settings/settings.module';
 import { KycModule } from './kyc/kyc.module';
-import { DematModule } from './demat/demat.module';
-import { BankModule } from './bank/bank.module';
 import { EmailModule } from 'email-service';
 import { HealthModule } from './health/health.module';
 import { WatchlistModule } from './watchlist/watchlist.module';
@@ -41,7 +37,6 @@ import { BatchModule } from './batch/batch.module';
 import { CouponsModule } from './coupons/coupons.module';
 import { SeoMetadataModule } from './seo-metadata/seo-metadata.module';
 import { ApprovalsModule } from './approvals/approvals.module';
-import { SellRequestsModule } from './sell-requests/sell-requests.module';
 import { CarouselModule } from './carousel/carousel.module';
 /**
  * AppModule is the root module of the stocks-service application.
@@ -73,10 +68,7 @@ import { CarouselModule } from './carousel/carousel.module';
     // Feature modules
     StocksModule, // Stock management
     UpcomingStocksModule, // Upcoming stocks management
-    BasketsModule, // Stock baskets management
     OrdersModule, // Order management
-    DematModule, // Demat account management (Phase 4)
-    BankModule, // Bank account management
     PortfolioModule, // Portfolio management
     KycModule, // KYC verification (placeholder for Phase 2)
     ContentModule, // News & Blogs management
@@ -97,10 +89,7 @@ import { CarouselModule } from './carousel/carousel.module';
     CouponsModule, // RM Generated Coupons
     SeoMetadataModule, // Global SEO metadata management
     ApprovalsModule, // Maker-Checker Approvals
-    SellRequestsModule, // User sell request management
     CarouselModule, // App carousel media management (CMS + Admin + Public)
-    // Global scheduler (cron jobs). IMPORTANT: Register once to avoid duplicate job execution.
-    ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
   providers: [

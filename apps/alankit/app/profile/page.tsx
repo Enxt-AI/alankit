@@ -174,7 +174,7 @@ export default function ProfilePage() {
             {/* Top Brand Row */}
             <div className="flex items-center justify-between px-1 py-1">
               <Link href="/" className="flex items-center gap-2.5">
-                <div className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-200 text-[#4F46E5]">
+                <div className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-200 text-[#2563EB]">
                   <svg
                     width="16"
                     height="16"
@@ -349,6 +349,9 @@ export default function ProfilePage() {
           </header>
 
           {/* Main 2-Column Content Grid matching Dashboard Aesthetic */}
+          <div className="border-b border-zinc-100 bg-blue-50 px-6 py-4 text-sm">
+            <Link href="/kyc?returnUrl=%2Fprofile" className="font-medium text-blue-700">Check or complete your Alankit KYC →</Link>
+          </div>
           <div className="grid flex-1 grid-cols-1 lg:grid-cols-12">
             {/* ======== LEFT COLUMN: User Overview, Detail KYC, Compliance Card & Account Summary ======== */}
             <div className="border-b border-zinc-100 p-6 lg:col-span-4 lg:border-b-0 lg:border-r">
