@@ -200,13 +200,13 @@ export function HighestVolumeStocks() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Section Heading */}
         <ScrollReveal variant="fade-up">
-          <h3 className="text-lg font-normal text-zinc-800 sm:text-xl">
+          <h3 className="text-base font-normal text-zinc-800 sm:text-xl">
             Highest volume stocks
           </h3>
         </ScrollReveal>
 
         {/* 3-Column List Grid */}
-        <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 sm:mt-5 grid grid-cols-1 gap-x-10 gap-y-1 sm:gap-y-2 md:grid-cols-2 lg:grid-cols-3">
           {volumeColumns.map((column, colIdx) => (
             <ScrollReveal
               key={colIdx}
@@ -218,16 +218,16 @@ export function HighestVolumeStocks() {
                 <Link
                   key={stock.id}
                   href={`/stocks/${stock.id}`}
-                  className="flex items-center justify-between gap-4 border-b border-zinc-100 py-4 transition-colors hover:bg-zinc-50/80"
+                  className="flex items-center justify-between gap-3 sm:gap-4 border-b border-zinc-100 py-3 sm:py-4 transition-colors hover:bg-zinc-50/80"
                 >
                   {/* Left: Logo + Company Name & Ticker */}
-                  <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
                     {stock.logo}
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-normal text-zinc-900">
+                      <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
                         {stock.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-zinc-500 uppercase">
+                      <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500 uppercase leading-tight">
                         {stock.ticker}
                       </p>
                     </div>
@@ -235,11 +235,11 @@ export function HighestVolumeStocks() {
 
                   {/* Right: Price + Percentage Change Badge */}
                   <div className="flex shrink-0 flex-col items-end">
-                    <span className="text-sm font-normal text-zinc-900">
+                    <span className="text-xs sm:text-sm font-normal text-zinc-900">
                       {stock.price}
                     </span>
                     <span
-                      className={`mt-1 inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium text-white ${
+                      className={`mt-1 inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-white ${
                         stock.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
                       }`}
                     >

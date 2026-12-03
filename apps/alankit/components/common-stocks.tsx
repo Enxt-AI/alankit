@@ -177,14 +177,14 @@ export function CommonStocks() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Heading */}
         <ScrollReveal variant="fade-up">
-          <h2 className="text-3xl font-normal tracking-tight text-zinc-900 sm:text-[38px]">
+          <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-[38px]">
             Common Indian Unlisted stocks
           </h2>
         </ScrollReveal>
 
         {/* Description */}
         <ScrollReveal variant="fade-up" delayMs={100}>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+          <p className="mt-3 sm:mt-4 max-w-2xl text-xs leading-relaxed text-zinc-600 sm:text-[15px]">
             As a shareholder, you are entitled to a share of the company&apos;s
             profits through dividends. Stock values can also rise or fall along
             with changes in the company&apos;s value. Here are some Indian stocks
@@ -194,8 +194,8 @@ export function CommonStocks() {
 
         {/* Filter Tabs + Funnel Button */}
         <ScrollReveal variant="fade-up" delayMs={180}>
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-5 sm:mt-8 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {filterTabs.map((tab) => {
                 const isActive = activeTab === tab;
                 return (
@@ -203,7 +203,7 @@ export function CommonStocks() {
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`h-10 rounded-lg px-4 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    className={`h-8 sm:h-10 rounded-md sm:rounded-lg px-3 sm:px-4 text-[11px] sm:text-sm font-medium transition-colors cursor-pointer ${
                       isActive
                         ? "bg-[#2563EB] text-white"
                         : "border border-zinc-200/90 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
@@ -218,9 +218,9 @@ export function CommonStocks() {
             <button
               type="button"
               aria-label="Filter stocks"
-              className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer"
+              className="flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-md sm:rounded-lg border border-zinc-200/90 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer"
             >
-              <Filter className="size-4" />
+              <Filter className="size-3.5 sm:size-4" />
             </button>
           </div>
         </ScrollReveal>
@@ -314,11 +314,11 @@ export function CommonStocks() {
 
         {/* Load More Button */}
         <ScrollReveal variant="fade-up" delayMs={340}>
-          <div className="mt-8 flex justify-center">
+          <div className="mt-6 sm:mt-8 flex justify-center">
             <Link href="/stocks">
               <Button
                 variant="outline"
-                className="h-10 rounded-lg border-zinc-200 bg-white px-5 text-xs sm:text-sm font-medium text-zinc-800 hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer"
+                className="h-8 sm:h-10 rounded-md sm:rounded-lg border-zinc-200 bg-white px-4 sm:px-5 text-[11px] sm:text-sm font-medium text-zinc-800 hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer"
               >
                 Load More
               </Button>

@@ -6,28 +6,28 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="w-full bg-white py-16 sm:py-24 overflow-hidden scroll-mt-16"
+      className="w-full bg-white py-10 sm:py-24 overflow-hidden scroll-mt-16"
     >
-      <div className="mx-auto max-w-6xl px-6 lg:px-10 space-y-24 sm:space-y-32">
+      <div className="mx-auto max-w-6xl px-6 lg:px-10 space-y-12 sm:space-y-32">
         {/* Top Feature Row: Watchlist UI + "Easily monitor stock movements on GoStock" */}
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Left: Purple Gradient Card with Watchlist UI */}
-          <ScrollReveal variant="fade-left" delayMs={80} className="mx-auto w-full max-w-[440px]">
-            <div className="relative flex items-center justify-center rounded-4xl bg-linear-to-br from-[#2E1A68] via-[#1D1046] to-[#11092B] p-7 sm:p-10 shadow-xl">
+          <ScrollReveal variant="fade-left" delayMs={80} className="mx-auto w-full max-w-[360px] sm:max-w-[440px]">
+            <div className="relative flex items-center justify-center rounded-3xl sm:rounded-4xl bg-linear-to-br from-[#2E1A68] via-[#1D1046] to-[#11092B] p-4 sm:p-10 shadow-xl">
               {/* Subtle radial glow */}
               <div
-                className="pointer-events-none absolute inset-0 rounded-4xl bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.28),transparent_65%)]"
+                className="pointer-events-none absolute inset-0 rounded-3xl sm:rounded-4xl bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.28),transparent_65%)]"
                 aria-hidden="true"
               />
 
               {/* Inner White Watchlist Card */}
-              <div className="relative w-full max-w-[310px] rounded-2xl bg-white/95 py-5 shadow-lg">
+              <div className="relative w-full max-w-[280px] sm:max-w-[310px] rounded-2xl bg-white/95 py-4 sm:py-5 shadow-lg">
                 {/* Watchlist Header */}
-                <div className="flex items-center justify-between px-5 pb-3">
-                  <span className="text-sm font-semibold text-zinc-900">
+                <div className="flex items-center justify-between px-4 sm:px-5 pb-2.5 sm:pb-3">
+                  <span className="text-xs sm:text-sm font-semibold text-zinc-900">
                     My watchlist
                   </span>
-                  <Plus className="size-4 text-zinc-400" />
+                  <Plus className="size-3.5 sm:size-4 text-zinc-400" />
                 </div>
 
                 {/* Row 1: Spotify */}
@@ -164,7 +164,7 @@ export function FeaturesSection() {
 
           {/* Right: Text Content */}
           <ScrollReveal variant="fade-right" delayMs={200} className="max-w-md">
-            <h2 className="text-3xl font-medium tracking-tight text-zinc-900 sm:text-4xl sm:leading-[1.2]">
+            <h2 className="text-2xl font-medium tracking-tight text-zinc-900 sm:text-4xl sm:leading-[1.2]">
               Easily monitor
               <br />
               stock movements
@@ -175,29 +175,29 @@ export function FeaturesSection() {
               </span>
             </h2>
 
-            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-zinc-500">
+            <p className="mt-3 sm:mt-4 text-xs leading-relaxed text-zinc-500 sm:text-sm">
               Monitor the stocks you are after in real time
               <br className="hidden sm:inline" /> and of course easily and
               accurately
             </p>
 
-            <ul className="mt-6 space-y-3">
-              <li className="flex items-center gap-3 text-xs sm:text-sm text-zinc-600">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700">
+            <ul className="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3">
+              <li className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-zinc-600">
+                <span className="flex size-4 sm:size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700">
                   <Check className="size-3 stroke-[2.5]" />
                 </span>
                 <span>Monitor stocks easily and accurately</span>
               </li>
-              <li className="flex items-center gap-3 text-xs sm:text-sm text-zinc-600">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700">
+              <li className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-zinc-600">
+                <span className="flex size-4 sm:size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700">
                   <Check className="size-3 stroke-[2.5]" />
                 </span>
                 <span>Get regular reports on the shares you own</span>
               </li>
             </ul>
 
-            <div className="mt-8">
-              <Button className="h-11 rounded-full bg-zinc-950 px-7 text-xs sm:text-sm font-medium text-white hover:bg-zinc-800 cursor-pointer">
+            <div className="mt-6 sm:mt-8">
+              <Button className="h-9 sm:h-11 rounded-full bg-zinc-950 px-6 sm:px-7 text-xs sm:text-sm font-medium text-white hover:bg-zinc-800 cursor-pointer">
                 Learn more
               </Button>
             </div>
@@ -205,14 +205,14 @@ export function FeaturesSection() {
         </div>
 
         {/* Bottom Feature Row: "A wide variety of stocks..." + Stacked Apple Portfolio Card */}
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Left: Text Content */}
           <ScrollReveal variant="fade-left" delayMs={80} className="max-w-md">
-            <span className="inline-block rounded-full bg-zinc-100 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-700">
+            <span className="inline-block rounded-full bg-zinc-100 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-zinc-700">
               GET A LOT OF INVESTMENT EASY
             </span>
 
-            <h2 className="mt-5 text-3xl font-medium tracking-tight text-zinc-900 sm:text-4xl sm:leading-[1.2]">
+            <h2 className="mt-4 sm:mt-5 text-2xl font-medium tracking-tight text-zinc-900 sm:text-4xl sm:leading-[1.2]">
               A wide variety of
               <br />
               stocks from all over
@@ -220,7 +220,7 @@ export function FeaturesSection() {
               the world
             </h2>
 
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
               <div className="flex items-start gap-2.5">
                 <svg
                   className="mt-0.5 size-4 shrink-0 text-zinc-900"
@@ -254,8 +254,8 @@ export function FeaturesSection() {
           </ScrollReveal>
 
           {/* Right: Purple Gradient Card with Stacked Apple Share Cards */}
-          <ScrollReveal variant="fade-right" delayMs={200} className="mx-auto w-full max-w-[440px]">
-            <div className="relative flex min-h-[380px] items-center justify-center rounded-4xl bg-linear-to-br from-[#2E1A68] via-[#1D1046] to-[#11092B] p-7 sm:p-10 shadow-xl overflow-hidden">
+          <ScrollReveal variant="fade-right" delayMs={200} className="mx-auto w-full max-w-[360px] sm:max-w-[440px]">
+            <div className="relative flex min-h-[320px] sm:min-h-[380px] items-center justify-center rounded-3xl sm:rounded-4xl bg-linear-to-br from-[#2E1A68] via-[#1D1046] to-[#11092B] p-4 sm:p-10 shadow-xl overflow-hidden">
               {/* Subtle radial glow */}
               <div
                 className="pointer-events-none absolute inset-0 rounded-4xl bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.28),transparent_65%)]"

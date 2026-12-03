@@ -96,8 +96,8 @@ export function TrendingStocks() {
             </h3>
           </ScrollReveal>
 
-          {/* Stock Cards Grid */}
-          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Stock Cards Grid - 2 cols on mobile */}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {trendingStocks.map((stock, idx) => (
               <ScrollReveal
                 key={stock.ticker}
@@ -106,27 +106,27 @@ export function TrendingStocks() {
               >
                 <Link
                   href={`/stocks/${stock.id}`}
-                  className="flex h-full flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
+                  className="flex h-full flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-3.5 sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
                 >
                   {/* Top: Logo + Ticker & Company Name */}
-                  <div className="flex items-center gap-3.5">
+                  <div className="flex items-center gap-2.5 sm:gap-3.5">
                     {stock.logo}
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-zinc-900 leading-tight">
+                      <p className="text-xs sm:text-sm font-medium text-zinc-900 leading-tight truncate">
                         {stock.ticker}
                       </p>
-                      <p className="mt-1 truncate text-xs text-zinc-500 uppercase tracking-wide">
+                      <p className="mt-1 truncate text-[10px] sm:text-xs text-zinc-500 uppercase tracking-wide leading-tight">
                         {stock.name}
                       </p>
                     </div>
                   </div>
 
                   {/* Bottom: Price + Change Badge */}
-                  <div className="mt-7 flex items-center gap-2">
-                    <span className="text-sm font-medium text-zinc-900">
+                  <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="text-xs sm:text-sm font-medium text-zinc-900">
                       {stock.price}
                     </span>
-                    <span className="inline-flex items-center rounded bg-[#4D9A78] px-1.5 py-0.5 text-xs font-medium text-white">
+                    <span className="inline-flex items-center rounded bg-[#4D9A78] px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-xs font-medium text-white">
                       {stock.change}
                     </span>
                   </div>

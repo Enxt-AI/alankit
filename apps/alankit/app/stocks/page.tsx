@@ -1012,17 +1012,17 @@ export default function StocksPage() {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 cursor-pointer"
             >
-              <SlidersHorizontal className="size-4 text-[#2563EB]" />
+              <SlidersHorizontal className="size-3.5 text-[#2563EB]" />
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="inline-flex items-center justify-center rounded-full bg-[#2563EB] px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                <span className="inline-flex items-center justify-center rounded-full bg-[#2563EB] px-1 py-0.5 text-[10px] font-bold leading-none text-white">
                   {activeFilterCount}
                 </span>
               )}
             </button>
-            <span className="text-xs text-zinc-500">
+            <span className="text-[11px] text-zinc-500">
               {filteredStocks.length} stocks
             </span>
           </div>
