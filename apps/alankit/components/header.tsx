@@ -3,17 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import logo from "@/public/logo.png";
 import { logout, useAuthSession } from "@/lib/auth";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowUpRight,
   Bell,
   Home,
   LayoutGrid,
   LifeBuoy,
   LogIn,
   LogOut,
-  PanelLeft,
   User,
   X,
 } from "lucide-react";
@@ -67,26 +66,48 @@ export function Header() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="w-full bg-white border-b border-zinc-100">
-      <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-6 lg:px-10">
+    <>
+    <header className="sticky top-0 z-30 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md">
+      <div className="mx-auto flex h-[52px] sm:h-[56px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Hamburger + Brand Logo */}
-        <div className="flex items-center gap-2.5">
-          {/* Mobile Menu Button - LEFT side with different icon */}
+        <div className="flex items-center gap-1.5">
+          {/* Mobile Menu Button - LEFT side, fries icon, no border */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 md:hidden cursor-pointer"
+            className="inline-flex size-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 md:hidden cursor-pointer"
             aria-label="Open navigation menu"
           >
-            <PanelLeft className="size-4" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-[18px]"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="14" y2="17" />
+            </svg>
           </button>
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <Image src={logo} alt="UnlistedStocx" className="h-auto w-32 sm:w-40" preload />
+          <Link href="/" className="flex items-center shrink-0" aria-label="UnlistedScripts home">
+            <Image
+              src="/logo.png"
+              alt="unlistedscripts"
+              width={140}
+              height={32}
+              className="h-auto w-[132px] object-contain"
+              priority
+            />
           </Link>
         </div>
 
         {/* Center Navigation Links (Desktop) */}
-        <nav className="hidden md:flex items-center gap-7">
+        <nav className="hidden md:flex items-center gap-6">
           {navItems.map((item) => {
             const isActive =
               item.href === "/"
@@ -97,10 +118,10 @@ export function Header() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`text-sm transition-colors ${
+                className={`text-[13.5px] transition-colors ${
                   isActive
-                    ? "font-medium text-zinc-900 underline underline-offset-4 decoration-zinc-900"
-                    : "text-zinc-600 hover:text-zinc-900"
+                    ? "font-medium text-zinc-900"
+                    : "font-normal text-zinc-500 hover:text-zinc-900"
                 }`}
               >
                 {item.label}
@@ -110,42 +131,75 @@ export function Header() {
         </nav>
 
         {/* Account controls depend on the current session. */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2">
           {isAuthenticated && <>
           <Link
             href="/notifications"
             title="Notifications"
             aria-label="Notifications"
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+            className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
           >
-            <Bell className="size-4" />
+            <Bell className="size-[17px]" strokeWidth={1.75} />
           </Link>
           <Link
             href="/profile"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 text-[13px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
           >
-            <User className="size-4 text-[#2563EB]" />
+            <User className="size-3.5" strokeWidth={1.75} />
             <span>Profile</span>
           </Link>
           <button
             type="button"
             disabled={loggingOut}
             onClick={() => void handleLogout()}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
           >
-            <LogOut className="size-4" />
+            <LogOut className="size-3.5" strokeWidth={1.75} />
             <span>{loggingOut ? "Signing out…" : "Logout"}</span>
           </button>
           </>}
 
-          {!isAuthenticated && <Link href="/login" className="inline-flex h-9 items-center justify-center rounded-lg bg-[#2563EB] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1D4ED8]">
-            Sign In
+          {!isAuthenticated && <Link href="/login" className="inline-flex h-8 items-center gap-1 rounded-full border border-zinc-200 bg-white px-4 text-[13px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50">
+            <span>Sign In</span>
+            <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
           </Link>}
         </div>
 
-      </div>
+        {/* Mobile right actions - visible on phone */}
+        <div className="flex items-center gap-1.5 md:hidden">
+          {isAuthenticated ? (
+            <>
+              <Link
+                href="/notifications"
+                aria-label="Notifications"
+                className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100"
+              >
+                <Bell className="size-[18px]" strokeWidth={1.75} />
+              </Link>
+              <Link
+                href="/profile"
+                aria-label="Profile"
+                className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100"
+              >
+                <User className="size-[18px]" strokeWidth={1.75} />
+              </Link>
+            </>
+          ) : pathname !== "/login" ? (
+            <Link
+              href="/login"
+              className="inline-flex h-8 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3.5 text-[13px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
+            >
+              <span>Sign In</span>
+              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
+            </Link>
+          ) : null}
+        </div>
 
-      {/* Mobile Sidebar with Icons - Drawer */}
+        </div>
+
+      </header>
+
+      {/* Mobile Sidebar with Icons - Drawer - outside header so fixed positioning isn't trapped by backdrop-blur */}
       {/* Backdrop */}
       <div
         aria-hidden={!mobileMenuOpen}
@@ -159,28 +213,34 @@ export function Header() {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[78%] max-w-[300px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out md:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[84%] max-w-[320px] flex-col bg-white shadow-xl transition-transform duration-300 ease-out md:hidden ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Drawer Header */}
-        <div className="flex h-14 sm:h-16 items-center justify-between border-b border-zinc-100 px-6">
-          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="shrink-0">
-            <Image src={logo} alt="UnlistedStocx" className="h-auto w-32" preload />
+        <div className="flex h-[52px] items-center justify-between border-b border-zinc-100 px-4">
+          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="shrink-0" aria-label="UnlistedScripts home">
+            <Image
+              src="/logo.png"
+              alt="unlistedscripts"
+              width={120}
+              height={28}
+              className="h-auto w-[120px] object-contain"
+            />
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close navigation menu"
-            className="inline-flex size-8 items-center justify-center rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
+            className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
           >
-            <X className="size-5" />
+            <X className="size-[18px]" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Nav Links with Icons */}
-        <nav className="flex-1 overflow-y-auto px-4 py-6">
-          <ul className="space-y-1.5">
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          <ul className="space-y-1">
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
@@ -192,18 +252,18 @@ export function Header() {
                   <Link
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
                       isActive
-                        ? "bg-[#EFF6FF] text-[#2563EB]"
-                        : "text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
+                        ? "bg-zinc-100 font-medium text-zinc-900"
+                        : "font-normal text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
                     }`}
                   >
                     <span
-                      className={`flex size-8 items-center justify-center rounded-lg ${
-                        isActive ? "bg-[#2563EB] text-white" : "bg-zinc-100 text-zinc-600"
+                      className={`flex size-8 items-center justify-center rounded-full border ${
+                        isActive ? "border-zinc-200 bg-white text-zinc-900" : "border-transparent bg-zinc-100 text-zinc-500"
                       }`}
                     >
-                      <Icon className="size-4" />
+                      <Icon className="size-4" strokeWidth={1.75} />
                     </span>
                     <span>{item.label}</span>
                   </Link>
@@ -214,24 +274,24 @@ export function Header() {
 
           {/* Auth section inside drawer */}
           {isAuthenticated && (
-            <div className="mt-6 border-t border-zinc-100 pt-6 space-y-1.5">
+            <div className="mt-4 border-t border-zinc-100 pt-4 space-y-1">
               <Link
                 href="/notifications"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
               >
-                <span className="flex size-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600">
-                  <Bell className="size-4" />
+                <span className="flex size-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
+                  <Bell className="size-4" strokeWidth={1.75} />
                 </span>
                 <span>Notifications</span>
               </Link>
               <Link
                 href="/profile"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
               >
-                <span className="flex size-8 items-center justify-center rounded-lg bg-zinc-100 text-[#2563EB]">
-                  <User className="size-4" />
+                <span className="flex size-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
+                  <User className="size-4" strokeWidth={1.75} />
                 </span>
                 <span>Profile</span>
               </Link>
@@ -246,23 +306,23 @@ export function Header() {
               type="button"
               disabled={loggingOut}
               onClick={() => void handleLogout()}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white text-[13px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50 cursor-pointer"
             >
-              <LogOut className="size-4" />
+              <LogOut className="size-3.5" strokeWidth={1.75} />
               <span>{loggingOut ? "Signing out…" : "Logout"}</span>
             </button>
           ) : (
             <Link
               href="/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] text-sm font-medium text-white hover:bg-[#1D4ED8] cursor-pointer"
+              className="inline-flex h-10 w-full items-center justify-center gap-1 rounded-full border border-zinc-200 bg-white text-[13px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50 cursor-pointer"
             >
-              <LogIn className="size-4" />
               <span>Sign In</span>
+              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
             </Link>
           )}
         </div>
       </div>
-    </header>
+    </>
   );
 }

@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import logo from "@/public/logo.png";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { Header } from "@/components/header";
 import { authRequest, refreshSession } from "@/lib/auth";
 import { getKycStatus, safeReturnUrl } from "@/lib/kyc";
 type LoginStep = "phone" | "phone-otp" | "email" | "email-otp" | "name" | "complete";
@@ -157,16 +156,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-svh flex-col bg-white font-sans text-zinc-900">
-      <header className="border-b border-zinc-100">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
-          <Link href="/" aria-label="UnlistedStocx home" className="flex items-center gap-2.5">
-            <Image src={logo} alt="UnlistedStocx" className="h-auto w-40 sm:w-48" preload />
-          </Link>
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-zinc-500 transition-colors hover:text-zinc-900">
-            <ArrowLeft className="size-4" />Back to home
-          </Link>
-        </div>
-      </header>
+      <Header />
 
       <main className="flex flex-1 items-center justify-center px-6 py-14 sm:py-20">
         <div className="w-full max-w-[380px]">

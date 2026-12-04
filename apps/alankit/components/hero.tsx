@@ -91,10 +91,10 @@ export function Hero() {
       </div>
 
       {/* Foreground Content */}
-      <div className="relative z-20 mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:px-10 lg:py-24">
+      <div className="relative z-20 mx-auto max-w-7xl px-6 py-12 sm:py-14 lg:px-10 lg:py-16">
         <div className="max-w-xl">
           <ScrollReveal variant="fade-up" delayMs={50}>
-            <h1 className="text-4xl font-normal tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.18]">
+            <h1 className="text-3xl font-normal tracking-tight text-white sm:text-4xl lg:text-[44px] lg:leading-[1.2]">
               Invest your money
               <br />
               in the Stock market
@@ -102,7 +102,7 @@ export function Hero() {
           </ScrollReveal>
 
           <ScrollReveal variant="fade-up" delayMs={180}>
-            <p className="mt-6 text-sm leading-relaxed text-zinc-200 sm:text-base sm:leading-7">
+            <p className="mt-4 text-sm leading-relaxed text-zinc-200 sm:text-[15px] sm:leading-6">
               Get insights from millions of investors, creators, and analysts.
               <br className="hidden sm:inline" /> Sign up now and get your first
               investment on us.
@@ -110,9 +110,9 @@ export function Hero() {
           </ScrollReveal>
 
           <ScrollReveal variant="fade-up" delayMs={300}>
-            <div className="mt-10 flex items-center">
+            <div className="mt-6 flex items-center">
               <Link href="/stocks">
-                <Button className="h-11 rounded-lg bg-[#2563EB] px-6 text-sm font-medium text-white hover:bg-[#1D4ED8] cursor-pointer">
+                <Button className="h-10 rounded-lg bg-[#2563EB] px-5 text-sm font-medium text-white hover:bg-[#1D4ED8] cursor-pointer">
                   Explore Stocks
                 </Button>
               </Link>
@@ -122,7 +122,7 @@ export function Hero() {
 
         {/* Bottom Background Carousel Controls (Dots + Prev/Next) */}
         <ScrollReveal variant="fade-up" delayMs={420}>
-          <div className="mt-12 flex items-center justify-between border-t border-white/10 pt-5">
+          <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-4">
             {/* Pagination Dots */}
             <div className="flex items-center gap-2">
               {heroBgSlides.map((slide, idx) => (
