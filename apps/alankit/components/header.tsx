@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Bell,
+  CircleUserRound,
   Home,
   LayoutGrid,
   LifeBuoy,
@@ -26,6 +27,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { label: "Home", href: "/", icon: Home },
   { label: "Stocks", href: "/stocks", icon: LayoutGrid },
+  { label: "About", href: "/about", icon: CircleUserRound },
   { label: "Support", href: "/support", icon: LifeBuoy },
 ];
 
@@ -95,11 +97,11 @@ export function Header() {
           </button>
           <Link href="/" className="flex items-center shrink-0" aria-label="UnlistedScripts home">
             <Image
-              src="/logo.png"
+              src="/logo-unlistedscripts.png"
               alt="unlistedscripts"
               width={192}
               height={49}
-              className="h-auto w-[132px] object-contain"
+              className="h-[36px] w-auto max-w-[168px] object-contain"
               priority
             />
           </Link>
@@ -220,11 +222,11 @@ export function Header() {
         <div className="flex h-[52px] items-center justify-between border-b border-zinc-100 px-4">
           <Link href="/" onClick={() => setMobileMenuOpen(false)} className="shrink-0" aria-label="UnlistedScripts home">
             <Image
-              src="/logo.png"
+              src="/logo-unlistedscripts.png"
               alt="unlistedscripts"
               width={192}
               height={49}
-              className="h-auto w-[120px] object-contain"
+              className="h-[34px] w-auto max-w-[160px] object-contain"
             />
           </Link>
           <button
