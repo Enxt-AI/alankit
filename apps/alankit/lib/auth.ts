@@ -22,8 +22,7 @@ export async function authRequest(path: string, body?: Record<string, string>): 
   } catch {
     fingerprint = "browser-storage-unavailable";
   }
-  const authBase = (process.env.NEXT_PUBLIC_AUTH_SERVICE_URL || 'http://localhost:3002').replace(/\/$/, '');
-  const response = await fetch(`${authBase}/api/auth/${path}`, {
+  const response = await fetch(`/api/auth/${path}`, {
     method: body ? "POST" : "GET",
     credentials: "include",
     cache: "no-store",

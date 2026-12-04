@@ -356,7 +356,7 @@ export class AuthService {
    * @returns User object
    */
   async getUserById(userId: string) {
-    const user = await this.prisma.user.findUnique({
+    let user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {
         kycDocuments: true,
@@ -365,6 +365,24 @@ export class AuthService {
 
     if (!user) {
       throw new BadRequestException('User not found');
+    }
+
+    // Self-heal legacy accounts created before clientId existed.
+    if (!user.clientId) {
+      try {
+        user = await this.prisma.user.update({
+          where: { id: user.id },
+          data: { clientId: await this.generateUniqueClientId(this.prisma) },
+          include: { kycDocuments: true },
+        });
+      } catch {
+        // Another request won the race; reload whatever is stored now.
+        const reloaded = await this.prisma.user.findUnique({
+          where: { id: user.id },
+          include: { kycDocuments: true },
+        });
+        if (reloaded) user = reloaded;
+      }
     }
 
     if (user.isActive === false) {
@@ -2121,12 +2139,38 @@ export class AuthService {
     return { user, token, isNewUser: false, wasDeactivated };
   }
 
+  /**
+   * Generates a random platform Client ID, e.g. 'CLI-A9F3B2'.
+   * Uniqueness is enforced by the DB unique constraint; callers retry on collision.
+   */
+  private generateClientIdCandidate(): string {
+    return `CLI-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  }
+
+  /**
+   * Returns a Client ID that is unused at call time (rechecked against the
+   * caller's transaction/client). Falls back to a timestamp-based value after
+   * retries; the unique constraint remains the final arbiter.
+   */
+  private async generateUniqueClientId(client: {
+    user: Prisma.UserDelegate;
+  }): Promise<string> {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const candidate = this.generateClientIdCandidate();
+      const existing = await client.user.findUnique({
+        where: { clientId: candidate },
+        select: { id: true },
+      });
+      if (!existing) return candidate;
+    }
+    return `CLI-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  }
+
   async completeSignup(
     fullName: string,
     signupToken: string | undefined,
     req?: any,
-  ) {
-    const name = typeof fullName === 'string' ? fullName.trim() : '';
+  ) {    const name = typeof fullName === 'string' ? fullName.trim() : '';
     if (
       name.length < 3 ||
       name.length > 100 ||
@@ -2177,6 +2221,10 @@ export class AuthService {
                 phone: pending.phone,
                 email: pending.email,
                 fullName: name,
+                // Backfill the platform Client ID for accounts created before it existed.
+                ...(existing.clientId
+                  ? {}
+                  : { clientId: await this.generateUniqueClientId(tx) }),
                 ...(existing.isActive === false
                   ? {
                       isActive: true,
@@ -2201,6 +2249,8 @@ export class AuthService {
               phone: pending.phone,
               email: pending.email,
               fullName: name,
+              // Platform Client ID assigned once at account creation.
+              clientId: await this.generateUniqueClientId(tx),
             },
           });
         },

@@ -87,6 +87,7 @@ function maskEmail(email: string | undefined | null): string {
 type ProfileResponse =
   | {
       id: string;
+      clientId: string | null;
       email: string;
       fullName: string | null;
       phone: string;
@@ -554,6 +555,7 @@ export class AuthController {
 
       return {
         id: user.id,
+        clientId: user.clientId,
         email: maskEmail(user.email),
         fullName: user.fullName,
         phone: maskPhone(user.phone),

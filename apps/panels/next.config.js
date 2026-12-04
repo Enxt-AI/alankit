@@ -44,8 +44,12 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    // Client now calls backend services directly; no proxy rewrites.
-    return [];
+    // Browser code calls same-origin /api/* and nginx routes them.
+    // Optional dev convenience: forward /api/* to BACKEND_ORIGIN when set
+    // (e.g. local nginx on http://localhost:80). No hardcoded hosts/ports.
+    const origin = (process.env.BACKEND_ORIGIN || "").trim().replace(/\/$/, "");
+    if (!origin) return [];
+    return [{ source: "/api/:path*", destination: `${origin}/api/:path*` }];
   },
   async headers() {
     return [

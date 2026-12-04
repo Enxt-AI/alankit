@@ -26,36 +26,29 @@ import { stripBasePath, withBasePath } from "./base-path";
  * ```
  */
 
-function resolveBrowserSafeBaseURL(envValue: string | undefined): string {
-  const fallback = "/api";
-  const raw = (envValue || "").trim();
-  if (!raw) return fallback;
-
-  // Allow direct backend URLs (absolute) so the client can call services directly.
-  if (raw.startsWith("/")) return raw;
-
-  const origin = raw.replace(/\/$/, "");
-  if (origin.endsWith("/api")) return origin;
-  return `${origin}/api`;
-}
+/**
+ * All browser calls go through same-origin /api/* (nginx gateways them to the
+ * right service in production — same pattern as the web app). No per-service
+ * env vars, so nothing backend-related is baked in at build time.
+ */
 
 // Auth Service API Client
 const authApi = axios.create({
-  baseURL: resolveBrowserSafeBaseURL(process.env.NEXT_PUBLIC_AUTH_SERVICE_URL),
+  baseURL: "/api",
   withCredentials: true,
   timeout: 60000,
 });
 
 // Stocks Service API Client
 const stocksApi = axios.create({
-  baseURL: resolveBrowserSafeBaseURL(process.env.NEXT_PUBLIC_STOCKS_SERVICE_URL),
+  baseURL: "/api",
   withCredentials: true,
   timeout: 60000,
 });
 
 // Payments Service API Client
 const paymentsApi = axios.create({
-  baseURL: resolveBrowserSafeBaseURL(process.env.NEXT_PUBLIC_PAYMENTS_SERVICE_URL),
+  baseURL: "/api",
   withCredentials: true,
   timeout: 60000,
 });
