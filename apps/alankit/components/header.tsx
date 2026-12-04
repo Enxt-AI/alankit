@@ -11,7 +11,6 @@ import {
   Home,
   LayoutGrid,
   LifeBuoy,
-  LogIn,
   LogOut,
   User,
   X,
@@ -67,7 +66,7 @@ export function Header() {
 
   return (
     <>
-    <header className="sticky top-0 z-30 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md">
+    <header className="font-header sticky top-0 z-30 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-[52px] sm:h-[56px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Hamburger + Brand Logo */}
         <div className="flex items-center gap-1.5">
@@ -98,8 +97,8 @@ export function Header() {
             <Image
               src="/logo.png"
               alt="unlistedscripts"
-              width={140}
-              height={32}
+              width={192}
+              height={49}
               className="h-auto w-[132px] object-contain"
               priority
             />
@@ -118,7 +117,7 @@ export function Header() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`text-[13.5px] transition-colors ${
+                className={`text-[13px] transition-colors ${
                   isActive
                     ? "font-medium text-zinc-900"
                     : "font-normal text-zinc-500 hover:text-zinc-900"
@@ -213,7 +212,7 @@ export function Header() {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[84%] max-w-[320px] flex-col bg-white shadow-xl transition-transform duration-300 ease-out md:hidden ${
+        className={`font-header fixed inset-y-0 left-0 z-50 flex w-[84%] max-w-[320px] flex-col bg-white text-[13px] shadow-xl transition-transform duration-300 ease-out md:hidden ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -223,8 +222,8 @@ export function Header() {
             <Image
               src="/logo.png"
               alt="unlistedscripts"
-              width={120}
-              height={28}
+              width={192}
+              height={49}
               className="h-auto w-[120px] object-contain"
             />
           </Link>
