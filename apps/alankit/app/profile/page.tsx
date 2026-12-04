@@ -1,18 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
-  LayoutGrid,
-  BarChart2,
-  Bookmark,
-  ClipboardList,
-  ChevronsLeft,
-  ChevronsRight,
   Plus,
-  Bell,
-  Search,
-  ChevronRight,
   Copy,
   Check,
   Download,
@@ -22,21 +12,7 @@ import {
   CheckCircle2,
   CreditCard,
 } from "lucide-react";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-
-const mainMenuItems = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutGrid, href: "/dashboard" },
-  { id: "portfolio", label: "Portfolio", icon: BarChart2, href: "/dashboard" },
-  { id: "watchlist", label: "Watchlist", icon: Bookmark, href: "/dashboard" },
-  { id: "orders", label: "Orders", icon: ClipboardList, href: "/dashboard" },
-] as const;
+import { Header } from "@/components/header";
 
 const kycDetailRows = [
   { label: "PAN Number", value: "ABCDE1234F", badge: "Verified", copyable: true },
@@ -146,10 +122,8 @@ const verifiedDocs = [
 ];
 
 export default function ProfilePage() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedDematId, setSelectedDematId] = useState<string>("nsdl");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [searchText, setSearchText] = useState("");
 
   const activeDemat =
     dematAccounts.find((d) => d.id === selectedDematId) || dematAccounts[0];
@@ -161,198 +135,10 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-white font-sans text-zinc-900">
-      {/* Full-width App Shell matching Dashboard */}
-      <div className="flex h-screen w-full overflow-hidden bg-white">
-        {/* ================= FIXED LEFT SIDEBAR (Same as Dashboard) ================= */}
-        <aside
-          className={`sticky top-0 flex h-screen flex-col justify-between border-r border-zinc-100 bg-white transition-all duration-200 shrink-0 select-none ${
-            sidebarCollapsed ? "w-[76px]" : "w-60 xl:w-64"
-          }`}
-        >
-          <div className="p-4">
-            {/* Top Brand Row */}
-            <div className="flex items-center justify-between px-1 py-1">
-              <Link href="/" className="flex items-center gap-2.5">
-                <div className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-200 text-[#2563EB]">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 400 400"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <g
-                      stroke="currentColor"
-                      strokeWidth="42"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect
-                        x="72"
-                        y="72"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(-45 136 136)"
-                      />
-                      <rect
-                        x="200"
-                        y="72"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(45 264 136)"
-                      />
-                      <rect
-                        x="72"
-                        y="200"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(45 136 264)"
-                      />
-                      <rect
-                        x="200"
-                        y="200"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(-45 264 264)"
-                      />
-                    </g>
-                  </svg>
-                </div>
-                {!sidebarCollapsed && (
-                  <span className="text-[15px] font-semibold tracking-tight text-zinc-800">
-                    Alankit
-                  </span>
-                )}
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed((p) => !p)}
-                aria-label="Toggle sidebar"
-                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 cursor-pointer"
-              >
-                {sidebarCollapsed ? (
-                  <ChevronsRight className="size-4" />
-                ) : (
-                  <ChevronsLeft className="size-4" />
-                )}
-              </button>
-            </div>
-
-            {/* MAIN Navigation Group */}
-            <div className="mt-6">
-              {!sidebarCollapsed && (
-                <p className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  MAIN
-                </p>
-              )}
-              <nav className="mt-2 space-y-1">
-                {mainMenuItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-                    >
-                      <Icon className="size-4 shrink-0 text-zinc-400" />
-                      {!sidebarCollapsed && <span>{item.label}</span>}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-          </div>
-
-          {/* Bottom User Profile Pill (Active on Profile Page) */}
-          <div className="border-t border-zinc-100 p-4">
-            <Link
-              href="/profile"
-              className="flex items-center justify-between gap-2.5 rounded-xl bg-[#F1F5F9] p-2 transition-colors"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#1E2433] text-xs font-semibold text-white">
-                  JD
-                </div>
-                {!sidebarCollapsed && (
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-zinc-900">
-                      John Doe
-                    </p>
-                    <p className="truncate text-[11px] text-zinc-500">
-                      investor@example.com
-                    </p>
-                  </div>
-                )}
-              </div>
-              {!sidebarCollapsed && (
-                <ChevronRight className="size-4 shrink-0 text-zinc-600" />
-              )}
-            </Link>
-          </div>
-        </aside>
-
-        {/* ================= MAIN WORKSPACE AREA (Scrollable) ================= */}
-        <div className="flex h-screen flex-1 flex-col min-w-0 overflow-y-auto">
-          {/* Top Bar: Breadcrumb on Left + Bell & Search (⌘K) on Right */}
-          <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 bg-white/95 px-6 py-3.5 backdrop-blur-xs">
-            {/* Working Shadcn Breadcrumb */}
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link href="/" />}>
-                    Home
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link href="/dashboard" />}>
-                    Dashboard
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Investor Profile &amp; KYC</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-
-            {/* Right Controls */}
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                aria-label="Notifications"
-                className="flex size-9 items-center justify-center rounded-lg border border-zinc-200/80 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 cursor-pointer"
-              >
-                <Bell className="size-4" />
-              </button>
-
-              <div className="relative hidden sm:block w-52 lg:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
-                <input
-                  type="text"
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="Search.."
-                  className="h-9 w-full rounded-lg border border-zinc-200/80 bg-[#F8FAFC] pl-8 pr-12 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-300 focus:bg-white focus:outline-none"
-                />
-                <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
-                  ⌘K
-                </kbd>
-              </div>
-            </div>
-          </header>
-
-          {/* Main 2-Column Content Grid matching Dashboard Aesthetic */}
-          <div className="border-b border-zinc-100 bg-blue-50 px-6 py-4 text-sm">
-            <Link href="/kyc?returnUrl=%2Fprofile" className="font-medium text-blue-700">Check or complete your Alankit KYC →</Link>
-          </div>
-          <div className="grid flex-1 grid-cols-1 lg:grid-cols-12">
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* ======== LEFT COLUMN: User Overview, Detail KYC, Compliance Card & Account Summary ======== */}
             <div className="border-b border-zinc-100 p-6 lg:col-span-4 lg:border-b-0 lg:border-r">
               {/* Investor Header */}
@@ -778,9 +564,8 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
-          </div>
         </div>
-      </div>
-    </div>
+      </main>
+    </>
   );
 }

@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+} from 'lucide-react';
 import { Header } from '@/components/header';
 import { fetchKycByPan, getKycStatus, refreshKyc, safeReturnUrl, type KycStatus } from '@/lib/kyc';
 
@@ -15,6 +20,7 @@ export default function KycPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [returnUrl, setReturnUrl] = useState('/dashboard');
+  const [changePan, setChangePan] = useState(false);
   const inFlight = useRef(false);
   const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -42,6 +48,7 @@ export default function KycPage() {
     try {
       const result = refresh ? await refreshKyc() : await fetchKycByPan(pan);
       setStatus(result);
+      if (!refresh) setChangePan(false);
       if (result.state === 'NOT_FOUND' || result.state === 'PENDING') {
         const targetUrl = result.openAccountUrl || OPEN_ACCOUNT_URL;
         setNotice(
@@ -67,51 +74,109 @@ export default function KycPage() {
     void check();
   }
 
-  return <><Header /><main className="mx-auto w-full max-w-xl px-6 py-14">
-    <p className="text-sm font-medium text-blue-600">Identity verification</p>
-    <h1 className="mt-2 text-3xl font-semibold text-zinc-900">Complete your KYC</h1>
-    <p className="mt-3 text-sm leading-6 text-zinc-600">Enter your PAN to fetch your existing Alankit KYC. Verified KYC is required before buying stocks.</p>
-    {loading ? <p role="status" className="mt-8">Checking your KYC status…</p> : <section className="mt-8 space-y-5 rounded-xl border border-zinc-200 bg-white p-6">
-      {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error} {error === 'Please sign in to continue.' && <Link href="/login?returnUrl=%2Fkyc" className="underline">Sign in</Link>}</p>}
-      {notice && <div role="status" className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <p>{notice}</p>
-        <div className="flex flex-wrap gap-3">
+  return <><Header /><main className="mx-auto flex w-full max-w-md flex-col justify-center px-5 sm:px-6 py-4 min-h-[calc(100svh-56px)]">
+    <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#2563EB]">Identity verification</p>
+    <h1 className="mt-1.5 text-xl sm:text-2xl font-normal tracking-tight text-zinc-900">Complete your KYC</h1>
+    <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-500">Enter your PAN to fetch your existing Alankit KYC. Verified KYC is required before buying stocks.</p>
+    <div aria-hidden="true" className="mt-4 h-[3px] w-8 rounded-full bg-[#2563EB]/80" />
+    <section className="mt-5 sm:mt-6 min-h-[184px]">
+    {loading ? (
+      <div role="status" aria-label="Checking your KYC status" className="animate-pulse">
+        <div className="flex items-center justify-between gap-3">
+          <div className="h-4 w-44 rounded bg-zinc-100" />
+          <div className="h-3.5 w-24 rounded bg-zinc-100" />
+        </div>
+        <div className="mt-2.5 space-y-2">
+          <div className="h-3.5 w-full rounded bg-zinc-100" />
+          <div className="h-3.5 w-3/4 rounded bg-zinc-100" />
+        </div>
+        <div className="mt-3 divide-y divide-zinc-100 border-y border-zinc-100">
+          <div className="flex h-9 items-center justify-between px-1">
+            <div className="h-3.5 w-44 rounded bg-zinc-100" />
+            <div className="size-4 rounded bg-zinc-100" />
+          </div>
+          <div className="flex h-9 items-center justify-between px-1">
+            <div className="h-3.5 w-52 rounded bg-zinc-100" />
+            <div className="size-4 rounded bg-zinc-100" />
+          </div>
+          <div className="flex h-9 items-center justify-between px-1">
+            <div className="h-3.5 w-32 rounded bg-zinc-100" />
+            <div className="size-4 rounded bg-zinc-100" />
+          </div>
+        </div>
+      </div>
+    ) : <>
+      {error && <p role="alert" className="flex items-start gap-2 border-y border-zinc-100 py-3 text-[13px] text-rose-600"><span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-rose-500" />{error} {error === 'Please sign in to continue.' && <Link href="/login?returnUrl=%2Fkyc" className="underline underline-offset-2">Sign in</Link>}</p>}
+      {notice && <div role="status" className="border-b border-zinc-100 pb-4">
+        <p className="flex items-start gap-2 text-[13px] leading-relaxed text-zinc-600"><span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-amber-500" />{notice}</p>
+        <div className="mt-2 divide-y divide-zinc-100 border-y border-zinc-100">
           {['NOT_FOUND', 'PENDING', 'ERROR'].includes(status?.state || '') && (
-            <a href={status?.openAccountUrl || OPEN_ACCOUNT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">Complete KYC on Alankit →</a>
+            <a href={status?.openAccountUrl || OPEN_ACCOUNT_URL} target="_blank" rel="noopener noreferrer" className="flex h-9 items-center justify-between px-1 text-[12.5px] text-zinc-900 transition-colors hover:bg-zinc-50">Complete KYC on Alankit <ArrowUpRight className="size-3.5 text-zinc-400" strokeWidth={1.5} /></a>
           )}
           {status?.state === 'REVIEW_REQUIRED' && (
-            <Link href="/support" className="inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">Contact Support</Link>
+            <Link href="/support" className="flex h-9 items-center justify-between px-1 text-[12.5px] text-zinc-900 transition-colors hover:bg-zinc-50">Contact support <ArrowUpRight className="size-3.5 text-zinc-400" strokeWidth={1.5} /></Link>
           )}
-          <Link href={returnUrl} className="inline-flex rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700">Go to Dashboard</Link>
+          <Link href={returnUrl} className="flex h-9 items-center justify-between px-1 text-[12.5px] text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900">Go to dashboard <ArrowRight className="size-3.5 text-zinc-400" strokeWidth={1.5} /></Link>
         </div>
       </div>}
       {status?.state === 'VERIFIED' ? <>
-        <h2 className="text-xl font-semibold text-emerald-700">Your KYC is verified</h2>
-        <p className="text-sm text-zinc-600">You can now buy stocks on Alankit.</p>
-        <Link href={returnUrl} className="inline-flex rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white">Continue</Link>
+        <div className="border-b border-zinc-100 pb-4">
+          <p className="flex items-center gap-2 text-[13px] text-zinc-900"><span className="size-1.5 rounded-full bg-emerald-500" /> KYC verified</p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-500">You can now buy stocks on Alankit.</p>
+          <div className="mt-2 divide-y divide-zinc-100 border-y border-zinc-100">
+            <Link href={returnUrl} className="flex h-9 items-center justify-between px-1 text-[12.5px] text-zinc-900 transition-colors hover:bg-zinc-50">Continue to dashboard <ArrowRight className="size-3.5 text-zinc-400" strokeWidth={1.5} /></Link>
+          </div>
+        </div>
       </> : <>
-        {status?.canRefresh && <div className="space-y-3 rounded-lg bg-zinc-50 p-4 text-sm">
-          <p>Saved PAN: <strong>{status.pan}</strong></p>
-          {status.state === 'ERROR' && <p role="status">We couldn’t confirm your KYC. Your PAN is saved. Please try again later or complete KYC on Alankit.</p>}
-          {status.state === 'REVIEW_REQUIRED' && <p role="status">We couldn’t link this KYC to your account. Please contact support to check your registered details.</p>}
-          {['PENDING', 'NOT_FOUND'].includes(status.state) && <p role="status">Your KYC is {status.state === 'NOT_FOUND' ? 'not found yet' : 'pending'}. Complete account opening with Alankit, then return here and check again.</p>}
-          {status.state === 'FETCHING' && <p role="status">A lookup was started. You can check again if it did not finish.</p>}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button disabled={busy} onClick={() => void check(true)} className="font-medium text-blue-600 disabled:opacity-50">{busy ? 'Fetching KYC…' : 'I’ve completed KYC — check again'}</button>
+        {status?.canRefresh && !changePan && <div>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[13px] text-zinc-500">Saved PAN <span className="font-normal tracking-[0.12em] text-zinc-900 tabular-nums">{status.pan}</span></p>
+            <p className="flex shrink-0 items-center gap-1.5 text-xs text-amber-700"><span className="size-1.5 rounded-full bg-amber-500" /> Action needed</p>
+          </div>
+          <div className="mt-2">
+            {status.state === 'ERROR' && <p role="status" className="text-[13px] leading-relaxed text-zinc-500">Your PAN is saved. Try again in a bit — or finish KYC on Alankit and check again here.</p>}
+            {status.state === 'REVIEW_REQUIRED' && <p role="status" className="text-[13px] leading-relaxed text-zinc-500">We couldn&apos;t link this KYC to your account. Please contact support to check your registered details.</p>}
+            {['PENDING', 'NOT_FOUND'].includes(status.state) && <p role="status" className="text-[13px] leading-relaxed text-zinc-500">Your KYC is {status.state === 'NOT_FOUND' ? 'not found yet' : 'pending'}. Finish account opening with Alankit, then come back and check again.</p>}
+            {status.state === 'FETCHING' && <p role="status" className="text-[13px] leading-relaxed text-zinc-500">A lookup was started. Give it a moment, then check again.</p>}
+          </div>
+          <div className="mt-2 divide-y divide-zinc-100 border-y border-zinc-100">
             {['NOT_FOUND', 'PENDING', 'ERROR'].includes(status.state) && (
-              <a href={status.openAccountUrl || OPEN_ACCOUNT_URL} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white">Complete KYC with Alankit →</a>
+              <a href={status.openAccountUrl || OPEN_ACCOUNT_URL} target="_blank" rel="noopener noreferrer" className="flex h-9 items-center justify-between px-1 text-[12.5px] text-zinc-900 transition-colors hover:bg-zinc-50">
+                Complete KYC with Alankit <ArrowUpRight className="size-3.5 text-zinc-400" strokeWidth={1.5} />
+              </a>
             )}
-            {status.state === 'REVIEW_REQUIRED' && <Link href="/support" className="inline-flex rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white">Contact support</Link>}
+            {status.state === 'REVIEW_REQUIRED' && <Link href="/support" className="flex h-9 items-center justify-between px-1 text-[12.5px] text-zinc-900 transition-colors hover:bg-zinc-50">Contact support <ArrowUpRight className="size-3.5 text-zinc-400" strokeWidth={1.5} /></Link>}
+            <button disabled={busy} onClick={() => void check(true)} className="flex h-9 w-full items-center justify-between px-1 text-left text-[12.5px] text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 cursor-pointer">
+              {busy ? 'Checking…' : 'I’ve completed KYC — check again'} <Check className="size-3.5 text-zinc-400" strokeWidth={1.5} />
+            </button>
+            <button type="button" onClick={() => setChangePan(true)} className="flex h-9 w-full items-center justify-between px-1 text-left text-[12.5px] text-zinc-400 transition-colors hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer">
+              Try a different PAN <ArrowRight className="size-3.5 text-zinc-300" strokeWidth={1.5} />
+            </button>
           </div>
         </div>}
-        <form onSubmit={submit} className="space-y-4">
-          <label htmlFor="pan" className="block text-sm font-medium">{status?.canRefresh ? 'Check a PAN number' : 'PAN number'}</label>
-          <input id="pan" name="pan" required maxLength={10} pattern="[A-Z]{5}[0-9]{4}[A-Z]" autoComplete="off" spellCheck={false} value={pan} disabled={busy} onChange={event => setPan(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="ABCDE1234F" className="block w-full rounded-lg border px-4 py-3 uppercase tracking-widest" />
-          <p className="text-xs leading-5 text-zinc-500">By continuing, you consent to Alankit retrieving and saving your KYC details for your account.</p>
-          <button disabled={busy || pan.length !== 10} className="w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white disabled:opacity-50">{busy ? 'Fetching KYC…' : 'Fetch my KYC'}</button>
-        </form>
+        {(!status?.canRefresh || changePan) && <form onSubmit={submit}>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="pan" className="text-[13px] text-zinc-900">PAN number</label>
+            <div className="flex items-center gap-3">
+              {status?.canRefresh && (
+                <button type="button" onClick={() => setChangePan(false)} className="text-xs text-zinc-400 transition-colors hover:text-zinc-900 cursor-pointer">
+                  Use saved ({status.pan})
+                </button>
+              )}
+              <span className="text-xs text-zinc-400 tabular-nums">{pan.length}/10</span>
+            </div>
+          </div>
+          <input id="pan" name="pan" required maxLength={10} pattern="[A-Z]{5}[0-9]{4}[A-Z]" autoComplete="off" spellCheck={false} value={pan} disabled={busy} onChange={event => setPan(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="ABCDE1234F" className="mt-1 block h-10 w-full border-0 border-b border-zinc-200 bg-transparent px-0 text-[15px] uppercase tracking-[0.25em] text-zinc-900 placeholder:text-zinc-300 outline-none transition-colors focus:border-[#2563EB] focus:ring-0 disabled:opacity-60" />
+          <p className="mt-2 text-xs leading-5 text-zinc-400">By continuing, you consent to Alankit retrieving and saving your KYC details for your account.</p>
+          <div className="mt-2 divide-y divide-zinc-100 border-y border-zinc-100">
+            <button disabled={busy || pan.length !== 10} className="group flex h-9 w-full items-center justify-between px-1 text-left text-[12.5px] text-zinc-900 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer">
+              {busy ? 'Fetching KYC…' : pan.length === 10 ? 'Fetch my KYC' : 'Enter your 10-character PAN'} <ArrowRight className={`size-3.5 transition-colors ${busy || pan.length !== 10 ? "text-zinc-300" : "text-[#2563EB]"}`} strokeWidth={1.75} />
+            </button>
+          </div>
+        </form>}
       </>}
-    </section>}
-    <Link href="/stocks" className="mt-6 inline-block text-sm text-zinc-600">Continue browsing stocks</Link>
+    </>}
+    </section>
+    <Link href="/stocks" className="mt-5 inline-block text-[13px] text-zinc-400 transition-colors hover:text-[#2563EB]">Continue browsing stocks</Link>
   </main></>;
 }

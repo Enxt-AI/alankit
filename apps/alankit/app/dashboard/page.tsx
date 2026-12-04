@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useSearchParams } from "next/navigation";
+import { Header } from "@/components/header";
 import {
   LayoutGrid,
   BarChart2,
   Bookmark,
   ClipboardList,
   ChevronsLeft,
-  ChevronsRight,
   Bell,
   Search,
   Share2,
@@ -703,9 +705,18 @@ function DashboardWatchlist() {
   );
 }
 
-export default function DashboardPage() {
+function DashboardView() {
+  const searchParams = useSearchParams();
+  const viewParam = searchParams.get("view");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeNav, setActiveNav] = useState<string>("dashboard");
+
+  // Keep the visible tab in sync with ?view=portfolio / ?view=orders from the nav
+  useEffect(() => {
+    const allowed = ["dashboard", "portfolio", "watchlist", "orders"];
+    setActiveNav(viewParam && allowed.includes(viewParam) ? viewParam : "dashboard");
+  }, [viewParam]);
+
   // Default is null -> shows Holdings & Portfolio Overview first!
   // Clicking any stock from holdings opens its Detailed View.
   const [selectedStockId, setSelectedStockId] = useState<string | null>(null);
@@ -775,82 +786,51 @@ export default function DashboardPage() {
       <div className="flex h-screen w-full overflow-hidden bg-white">
         {/* ================= FIXED LEFT SIDEBAR ================= */}
         <aside
-          className={`sticky top-0 flex h-screen flex-col justify-between border-r border-zinc-100 bg-white transition-all duration-200 shrink-0 select-none ${
+          className={`sticky top-0 hidden h-screen shrink-0 select-none flex-col justify-between border-r border-zinc-100 bg-white transition-all duration-200 md:flex ${
             sidebarCollapsed ? "w-[76px]" : "w-60 xl:w-64"
           }`}
         >
           <div className="p-4">
             {/* Top Brand Row */}
-            <div className="flex items-center justify-between px-1 py-1">
-              <Link href="/" className="flex items-center gap-2.5">
-                <div className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-200 text-[#2563EB]">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 400 400"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <g
-                      stroke="currentColor"
-                      strokeWidth="42"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect
-                        x="72"
-                        y="72"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(-45 136 136)"
-                      />
-                      <rect
-                        x="200"
-                        y="72"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(45 264 136)"
-                      />
-                      <rect
-                        x="72"
-                        y="200"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(45 136 264)"
-                      />
-                      <rect
-                        x="200"
-                        y="200"
-                        width="128"
-                        height="128"
-                        rx="48"
-                        transform="rotate(-45 264 264)"
-                      />
+            <div className={`px-1 py-1 ${sidebarCollapsed ? "flex items-center justify-center" : "flex items-center justify-between"}`}>
+              {sidebarCollapsed ? (
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed(false)}
+                  aria-label="Expand sidebar"
+                  title="Expand sidebar"
+                  className="flex size-8 items-center justify-center rounded-full border-2 border-zinc-200 text-[#2563EB] transition-colors hover:bg-zinc-50 cursor-pointer"
+                >
+                  <svg width="16" height="16" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+                    <g stroke="currentColor" strokeWidth="42" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="72" y="72" width="128" height="128" rx="48" transform="rotate(-45 136 136)" />
+                      <rect x="200" y="72" width="128" height="128" rx="48" transform="rotate(45 264 136)" />
+                      <rect x="72" y="200" width="128" height="128" rx="48" transform="rotate(45 136 264)" />
+                      <rect x="200" y="200" width="128" height="128" rx="48" transform="rotate(-45 264 264)" />
                     </g>
                   </svg>
-                </div>
-                {!sidebarCollapsed && (
-                  <span className="text-[15px] font-semibold tracking-tight text-zinc-800">
-                    Alankit
-                  </span>
-                )}
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed((p) => !p)}
-                aria-label="Toggle sidebar"
-                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 cursor-pointer"
-              >
-                {sidebarCollapsed ? (
-                  <ChevronsRight className="size-4" />
-                ) : (
-                  <ChevronsLeft className="size-4" />
-                )}
-              </button>
+                </button>
+              ) : (
+                <>
+                  <Link href="/" className="flex min-w-0 items-center" aria-label="unlistedscripts home">
+                    <Image
+                      src="/logo-unlistedscripts.png"
+                      alt="unlistedscripts"
+                      width={192}
+                      height={49}
+                      className="h-7 w-auto max-w-[132px] object-contain"
+                    />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSidebarCollapsed(true)}
+                    aria-label="Collapse sidebar"
+                    className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 cursor-pointer"
+                  >
+                    <ChevronsLeft className="size-4" />
+                  </button>
+                </>
+              )}
             </div>
 
             {/* MAIN Navigation Group */}
@@ -921,8 +901,12 @@ export default function DashboardPage() {
 
         {/* ================= MAIN WORKSPACE AREA (Scrollable) ================= */}
         <div className="flex h-screen flex-1 flex-col min-w-0 overflow-y-auto">
+          {/* Shared site header on phones; dashboard keeps its own top bar from md up */}
+          <div className="md:hidden">
+            <Header />
+          </div>
           {/* Top Bar: Breadcrumb on Left + Bell & Search (⌘K) on Right */}
-          <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 bg-white/95 px-6 py-3.5 backdrop-blur-xs">
+          <header className="sticky top-0 z-20 hidden flex-wrap items-center justify-between gap-4 border-b border-zinc-100 bg-white/95 px-6 py-3.5 backdrop-blur-xs md:flex">
             {/* Working Shadcn Breadcrumb */}
             <Breadcrumb>
               <BreadcrumbList>
@@ -1869,5 +1853,13 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen w-full bg-white" />}>
+      <DashboardView />
+    </Suspense>
   );
 }

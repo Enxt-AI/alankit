@@ -45,7 +45,7 @@ export default function WatchlistPage() {
   const watchedStocks = stocksCatalog.filter((stock) => savedIds.includes(stock.id));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+    <div className="flex min-h-screen flex-col bg-white">
       <Header />
       <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10 lg:px-10">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

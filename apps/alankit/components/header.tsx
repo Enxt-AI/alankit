@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { logout, useAuthSession } from "@/lib/auth";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  BarChart2,
   Bell,
+  Bookmark,
   CircleUserRound,
+  ClipboardList,
   Home,
+  LayoutDashboard,
   LayoutGrid,
   LifeBuoy,
   LogOut,
@@ -21,14 +25,24 @@ type NavItem = {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
+  authOnly?: boolean;
+  guestOnly?: boolean;
+  skipActive?: boolean;
   children?: { label: string; href: string; description?: string }[];
 };
 
 const navItems: NavItem[] = [
   { label: "Home", href: "/", icon: Home },
   { label: "Stocks", href: "/stocks", icon: LayoutGrid },
-  { label: "About", href: "/about", icon: CircleUserRound },
+  { label: "About us", href: "/about", icon: CircleUserRound },
   { label: "Support", href: "/support", icon: LifeBuoy },
+];
+
+const accountNavItems: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Portfolio", href: "/dashboard?view=portfolio", icon: BarChart2, skipActive: true },
+  { label: "Watchlist", href: "/watchlist", icon: Bookmark },
+  { label: "Orders", href: "/dashboard?view=orders", icon: ClipboardList, skipActive: true },
 ];
 
 export function Header() {
@@ -37,6 +51,19 @@ export function Header() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const visibleNavItems = navItems.filter(
+    (item) =>
+      (!item.authOnly || isAuthenticated) &&
+      (!item.guestOnly || !isAuthenticated)
+  );
+  const drawerNavItems = [
+    ...visibleNavItems.filter((item) => item.href !== "/support"),
+    ...(isAuthenticated ? accountNavItems : []),
+    ...visibleNavItems.filter((item) => item.href === "/support"),
+  ];
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -44,11 +71,39 @@ export function Header() {
     try {
       await logout();
       setMobileMenuOpen(false);
+      setProfileMenuOpen(false);
       router.push("/login");
     } finally {
       setLoggingOut(false);
     }
   }
+
+  // Close profile dropdown on route change
+  useEffect(() => {
+    setProfileMenuOpen(false);
+  }, [pathname]);
+
+  // Close profile dropdown on outside click / Esc
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   // Lock body scroll + Esc to close
   useEffect(() => {
@@ -69,7 +124,7 @@ export function Header() {
   return (
     <>
     <header className="font-header sticky top-0 z-30 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex h-[52px] sm:h-[56px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[52px] sm:h-[56px] max-w-7xl items-center justify-between relative px-4 sm:px-6 lg:px-8">
         {/* Left: Hamburger + Brand Logo */}
         <div className="flex items-center gap-1.5">
           {/* Mobile Menu Button - LEFT side, fries icon, no border */}
@@ -108,12 +163,13 @@ export function Header() {
         </div>
 
         {/* Center Navigation Links (Desktop) */}
-        <nav className="hidden md:flex items-center gap-6">
-          {navItems.map((item) => {
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
+          {visibleNavItems.map((item) => {
             const isActive =
-              item.href === "/"
+              !item.skipActive &&
+              (item.href === "/"
                 ? pathname === "/"
-                : pathname.startsWith(item.href);
+                : pathname.startsWith(item.href));
 
             return (
               <Link
@@ -142,25 +198,60 @@ export function Header() {
           >
             <Bell className="size-[17px]" strokeWidth={1.75} />
           </Link>
-          <Link
-            href="/profile"
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 text-[13px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
-          >
-            <User className="size-3.5" strokeWidth={1.75} />
-            <span>Profile</span>
-          </Link>
-          <button
-            type="button"
-            disabled={loggingOut}
-            onClick={() => void handleLogout()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
-          >
-            <LogOut className="size-3.5" strokeWidth={1.75} />
-            <span>{loggingOut ? "Signing out…" : "Logout"}</span>
-          </button>
+          <div className="relative" ref={profileMenuRef}>
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen((open) => !open)}
+              aria-haspopup="menu"
+              aria-expanded={profileMenuOpen}
+              aria-label="Account menu"
+              className={`inline-flex size-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                profileMenuOpen
+                  ? "border-zinc-300 bg-zinc-100 text-zinc-900"
+                  : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
+              }`}
+            >
+              <User className="size-[17px]" strokeWidth={1.75} />
+            </button>
+            {profileMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Account"
+                className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-lg border border-zinc-200/80 bg-white py-1 shadow-lg shadow-zinc-950/5"
+              >
+                <Link
+                  href="/dashboard"
+                  role="menuitem"
+                  className="flex h-8 items-center gap-2 px-3 text-[12.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+                >
+                  <LayoutDashboard className="size-3.5" strokeWidth={1.75} />
+                  <span>Dashboard</span>
+                </Link>
+                <Link
+                  href="/profile"
+                  role="menuitem"
+                  className="flex h-8 items-center gap-2 px-3 text-[12.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+                >
+                  <User className="size-3.5" strokeWidth={1.75} />
+                  <span>Profile</span>
+                </Link>
+                <div className="mx-3 my-1.5 border-t border-zinc-100" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={loggingOut}
+                  onClick={() => void handleLogout()}
+                  className="flex h-8 w-full items-center gap-2 px-3 text-left text-[12.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 cursor-pointer"
+                >
+                  <LogOut className="size-3.5" strokeWidth={1.75} />
+                  <span>{loggingOut ? "Signing out…" : "Logout"}</span>
+                </button>
+              </div>
+            )}
+          </div>
           </>}
 
-          {!isAuthenticated && <Link href="/login" className="inline-flex h-8 items-center gap-1 rounded-full border border-zinc-200 bg-white px-4 text-[13px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50">
+          {!isAuthenticated && <Link href="/login" className="inline-flex h-7 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50">
             <span>Sign In</span>
             <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
           </Link>}
@@ -188,7 +279,7 @@ export function Header() {
           ) : pathname !== "/login" ? (
             <Link
               href="/login"
-              className="inline-flex h-8 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3.5 text-[13px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
             >
               <span>Sign In</span>
               <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
@@ -242,18 +333,19 @@ export function Header() {
         {/* Nav Links with Icons */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-1">
-            {navItems.map((item) => {
+            {drawerNavItems.map((item) => {
               const isActive =
-                item.href === "/"
+                !item.skipActive &&
+                (item.href === "/"
                   ? pathname === "/"
-                  : pathname.startsWith(item.href);
+                  : pathname.startsWith(item.href));
               const Icon = item.icon;
               return (
                 <li key={item.label}>
                   <Link
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition-colors ${
                       isActive
                         ? "bg-zinc-100 font-medium text-zinc-900"
                         : "font-normal text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
@@ -272,57 +364,7 @@ export function Header() {
               );
             })}
           </ul>
-
-          {/* Auth section inside drawer */}
-          {isAuthenticated && (
-            <div className="mt-4 border-t border-zinc-100 pt-4 space-y-1">
-              <Link
-                href="/notifications"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-              >
-                <span className="flex size-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
-                  <Bell className="size-4" strokeWidth={1.75} />
-                </span>
-                <span>Notifications</span>
-              </Link>
-              <Link
-                href="/profile"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
-              >
-                <span className="flex size-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
-                  <User className="size-4" strokeWidth={1.75} />
-                </span>
-                <span>Profile</span>
-              </Link>
-            </div>
-          )}
         </nav>
-
-        {/* Drawer Footer */}
-        <div className="border-t border-zinc-100 p-4">
-          {isAuthenticated ? (
-            <button
-              type="button"
-              disabled={loggingOut}
-              onClick={() => void handleLogout()}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-zinc-200 bg-white text-[13px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50 cursor-pointer"
-            >
-              <LogOut className="size-3.5" strokeWidth={1.75} />
-              <span>{loggingOut ? "Signing out…" : "Logout"}</span>
-            </button>
-          ) : (
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex h-10 w-full items-center justify-center gap-1 rounded-full border border-zinc-200 bg-white text-[13px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50 cursor-pointer"
-            >
-              <span>Sign In</span>
-              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
-            </Link>
-          )}
-        </div>
       </div>
     </>
   );
