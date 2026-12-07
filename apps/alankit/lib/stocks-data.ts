@@ -45,6 +45,10 @@ export type StockDetail = {
     industry: string;
     ceo: string;
     website: string;
+    isin: string;
+    pan: string;
+    address: string;
+    rta: string;
   };
   series1M: number[];
 };
@@ -98,6 +102,11 @@ export const stocksCatalog: StockDetail[] = [
       industry: "NBFC & Financial Services",
       ceo: "Rajiv Sabharwal",
       website: "www.tatacapital.com",
+      isin: "INE976G01028",
+      pan: "AADCT9143L",
+      address:
+        "11th Floor, Tower A, Peninsula Business Park, Ganpatrao Kadam Marg, Lower Parel, Mumbai 400013",
+      rta: "Link Intime India Pvt. Ltd.",
     },
     series1M: [
       845, 850, 848, 856, 852, 860, 858, 865, 870, 868, 874, 880, 876, 885,
@@ -153,6 +162,10 @@ export const stocksCatalog: StockDetail[] = [
       industry: "Stock Exchanges & Capital Markets",
       ceo: "Ashishkumar Chauhan",
       website: "www.nseindia.com",
+      isin: "INE721A01047",
+      pan: "AABCN8024N",
+      address: "Exchange Plaza, C-1, Block G, Bandra Kurla Complex, Mumbai 400051",
+      rta: "Link Intime India Pvt. Ltd.",
     },
     series1M: [
       5820, 5850, 5840, 5890, 5910, 5900, 5940, 5975, 5960, 6010, 6035, 6020,
@@ -208,6 +221,10 @@ export const stocksCatalog: StockDetail[] = [
       industry: "Retail & Commercial NBFC",
       ceo: "Ramesh Ganesan",
       website: "www.hdbfs.com",
+      isin: "INE001B01026",
+      pan: "AABCH8423R",
+      address: "Radhika, 2nd Floor, Law Garden Road, Navrangpura, Ahmedabad 380009",
+      rta: "MUFG Intime India Pvt. Ltd.",
     },
     series1M: [
       1060, 1068, 1072, 1065, 1078, 1085, 1082, 1094, 1102, 1098, 1110, 1118,
@@ -263,6 +280,10 @@ export const stocksCatalog: StockDetail[] = [
       industry: "Quick Commerce & Food Tech",
       ceo: "Sriharsha Majety",
       website: "www.swiggy.com",
+      isin: "INE00H001014",
+      pan: "AAICS7076L",
+      address: "Embassy Tech Village, Outer Ring Road, Devarabeesanahalli, Bengaluru 560103",
+      rta: "Link Intime India Pvt. Ltd.",
     },
     series1M: [
       412, 415, 418, 414, 420, 424, 422, 428, 432, 430, 435, 439, 436, 441,

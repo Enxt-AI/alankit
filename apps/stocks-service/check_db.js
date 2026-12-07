@@ -1,1 +1,0 @@
-const { PrismaClient } = require('../../packages/db-unlistedstock/generated/prisma'); const prisma = new PrismaClient(); async function main() { const count = await prisma.stock.count(); const popular = await prisma.stock.count({ where: { isPopular: true } }); console.log('Total Stocks:', count, 'Popular:', popular); } main().finally(() => prisma.$disconnect());

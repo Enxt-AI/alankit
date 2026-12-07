@@ -14,6 +14,7 @@ import { StockChart } from "@/components/stock-chart";
 import { StockGaugeMeter } from "@/components/stock-gauge-meter";
 import { StockDetailsSections } from "@/components/stock-details-sections";
 import { RelatedStocksCard } from "@/components/related-stocks-card";
+import { MarginCharts } from "@/components/margin-charts";
 import { StockActions } from "@/components/stock-actions";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import {
@@ -238,6 +239,11 @@ async function StockDetailsContent({
           {/* Related Stocks Card */}
           <ScrollReveal variant="fade-left" delayMs={360}>
             <RelatedStocksCard />
+          </ScrollReveal>
+
+          {/* Margin Charts — right side vertical */}
+          <ScrollReveal variant="fade-left" delayMs={460}>
+            <MarginCharts stock={stock} />
           </ScrollReveal>
         </div>
       </div>
