@@ -192,48 +192,6 @@ services:
       options:
         max-size: 10m
         max-file: 3
-
-  storage-service:
-    build:
-      context: .
-      dockerfile: apps/storage-service/Dockerfile
-      network: host
-    image: storage-service:staging
-    container_name: storage-staging
-    env_file:
-      - .env.staging
-    environment:
-      NODE_ENV: ${NODE_ENV}
-      PORT: ${STORAGE_SERVICE_PORT}
-      MINIO_ENDPOINT: ${MINIO_ENDPOINT}
-      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
-    develop:
-      watch:
-        - action: rebuild
-          path: ./apps/storage-service
-        - action: rebuild
-          path: ./packages
-        - action: rebuild
-          path: ./package.json
-        - action: rebuild
-          path: ./pnpm-lock.yaml
-        - action: rebuild
-          path: ./pnpm-workspace.yaml
-    restart: unless-stopped
-    networks:
-      - staging-network
-    healthcheck:
-      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:${STORAGE_SERVICE_PORT}/api/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-    logging:
-      driver: json-file
-      options:
-        max-size: 5m
-        max-file: 3
-
   alankit:
     build:
       context: ./apps/alankit
