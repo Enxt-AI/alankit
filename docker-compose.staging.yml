@@ -20,7 +20,6 @@ services:
       - stocks-service
       - ticketing-service
       - payments-service
-      - storage-service
       - alankit
     restart: unless-stopped
     networks:
