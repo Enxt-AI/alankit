@@ -19,12 +19,13 @@ import {
   LogOut,
   User,
   X,
+  type LucideIcon,
 } from "lucide-react";
 
 type NavItem = {
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
   authOnly?: boolean;
   guestOnly?: boolean;
   skipActive?: boolean;
