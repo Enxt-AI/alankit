@@ -133,32 +133,9 @@ This guide provides comprehensive documentation for the Agent-Facing Support Sys
 
 ## Configuration Guide
 
-### SLA Timeframes (`ticketing-service/.env`)
-
-```env
-SLA_URGENT_HOURS=4    # 4 hours
-SLA_HIGH_HOURS=24     # 24 hours
-SLA_MEDIUM_HOURS=48   # 48 hours (default)
-SLA_LOW_HOURS=72      # 72 hours
-```
-
-### Assignment Strategy (`ticketing-service/.env`)
-
-```env
-TICKET_ASSIGNMENT_STRATEGY=round-robin  # or 'workload'
-```
-
-- `round-robin`: Distributes tickets evenly across available agents (uses in-memory index)
-- `workload`: Assigns to agent with lowest `activeTicketCount`
-
-### Cron Jobs (`ticketing-service/.env`)
-
-```env
-CRON_SLA_BREACH_CHECK=*/15 * * * *          # Every 15 minutes
-CRON_AGENT_AVAILABILITY_UPDATE=0 0 * * *    # Daily at midnight
-CRON_AUTO_CLOSE_RESOLVED=0 2 * * *          # Daily at 2 AM
-AUTO_CLOSE_RESOLVED_DAYS=7                  # Days before auto-close
-```
+Ticket assignment uses round-robin across available agents. Agent availability
+updates daily at midnight. Resolved tickets close automatically after seven days,
+with the cleanup job running daily at 2 AM.
 
 ### Email Notifications (placeholder, future integration)
 

@@ -56,7 +56,6 @@ These five are configured outside direct application environment reads.
 | `PORT`                    | Runtime                    | Dockerfile sets `4000` for the standalone server. Staging Compose maps `4000:4000`. The package's `dev` and `start` scripts explicitly use `--port 4000`, so those CLI paths differ from standalone server PORT configuration. |
 | `HOSTNAME`                | Runtime                    | Dockerfile sets `0.0.0.0` for standalone server binding.                                                                                                                                                                       |
 | `NEXT_TELEMETRY_DISABLED` | Build + runtime            | Dockerfile sets `1` in both stages.                                                                                                                                                                                            |
-| `NODE_OPTIONS`            | Runtime in current Compose | Staging Panels service sets `--dns-result-order=ipv4first`; general Node process option.                                                                                                                                       |
 | `npm_config_store_dir`    | Build tooling              | Dockerfile sets `/pnpm/store` for package caching. No application runtime need.                                                                                                                                                |
 
 Sources: `apps/panels/Dockerfile:16,39,51-53,73-75`, `apps/panels/package.json:7-10`, `docker-compose.staging.yml:329-343`.
@@ -104,7 +103,6 @@ NODE_ENV
 PORT
 HOSTNAME
 NEXT_TELEMETRY_DISABLED
-NODE_OPTIONS
 ```
 
 For the current gateway deployment, the main application choices are BACKEND_ORIGIN at build and runtime, public client overrides only where needed, and COOKIE_ENCRYPTION_KEY plus the intended storage endpoints at runtime. PANELS_URL is an optional runtime origin override. Docker/Turbo build plumbing must be added before externally provided build settings can take effect.

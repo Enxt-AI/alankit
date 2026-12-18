@@ -61,7 +61,5 @@ COPY --from=builder --chown=nestjs:nodejs /app/deploy /app
 USER nestjs
 EXPOSE 3004
 
-ENV NODE_OPTIONS="--max-old-space-size=200"
-
 ENTRYPOINT ["dumb-init", "--"]
 CMD ["node", "dist/main.js"]

@@ -3,15 +3,15 @@ import {
   NotFoundException,
   UnauthorizedException,
   BadRequestException,
-  ForbiddenException,
+  HttpException,
+  HttpStatus,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { setKey, getKey, delKey, redis } from 'redis-service';
 import * as crypto from 'crypto';
 import {
   CONSUME_OTP,
-  RATE_LIMIT,
-  INCREMENT_COUNTER,
+  LIMIT_OTP_SEND,
   RELEASE_LOCK,
   UPDATE_DELIVERY,
   TAKE_SIGNUP,
@@ -221,11 +221,6 @@ export class RedisService {
     string,
     { value: any; expiry: number }
   >();
-  private readonly ipNumbersFallback = new Map<
-    string,
-    { numbers: Set<string>; expiry: number }
-  >();
-
   /**
    * Ping Redis to monitor health
    */
@@ -249,7 +244,7 @@ export class RedisService {
     mobile: string,
     otp: string,
     ttlSeconds: number = 300,
-    cooldownSeconds: number = 30,
+    cooldownSeconds: number,
     lock?: { key: string; token: string },
   ) {
     const now = Date.now();
@@ -446,68 +441,6 @@ export class RedisService {
   }
 
   /**
-   * Check if request is within rate limit
-   * @param key - Rate limit key (e.g., 'rate:otp:request:phone')
-   * @param limit - Maximum requests allowed in window
-   * @param windowSeconds - Time window in seconds
-   * @returns true if request is allowed, false if rate limit exceeded
-   */
-  async checkRateLimit(
-    key: string,
-    limit: number,
-    windowSeconds: number,
-  ): Promise<boolean> {
-    try {
-      return (
-        Number(await redis.eval(RATE_LIMIT, 1, key, limit, windowSeconds)) === 1
-      );
-    } catch (error: any) {
-      this.requireSharedState();
-      this.logger.warn(
-        `Redis checkRateLimit failed, using fallback cache: ${error.message}`,
-      );
-      const item = this.fallbackCache.get(key);
-      let currentCount = 0;
-      if (item && item.expiry >= Date.now()) {
-        currentCount = item.value || 0;
-      }
-      if (currentCount >= limit) {
-        return false;
-      }
-      this.fallbackCache.set(key, {
-        value: currentCount + 1,
-        expiry: Date.now() + windowSeconds * 1000,
-      });
-      return true;
-    }
-  }
-
-  /**
-   * Increment rate limit counter
-   * @param key - Rate limit key
-   * @param windowSeconds - Time window in seconds
-   */
-  async incrementRateLimit(key: string, windowSeconds: number): Promise<void> {
-    try {
-      await redis.eval(INCREMENT_COUNTER, 1, key, windowSeconds);
-    } catch (error: any) {
-      this.requireSharedState();
-      this.logger.warn(
-        `Redis incrementRateLimit failed, using fallback cache: ${error.message}`,
-      );
-      const item = this.fallbackCache.get(key);
-      let currentCount = 0;
-      if (item && item.expiry >= Date.now()) {
-        currentCount = item.value || 0;
-      }
-      this.fallbackCache.set(key, {
-        value: currentCount + 1,
-        expiry: Date.now() + windowSeconds * 1000,
-      });
-    }
-  }
-
-  /**
    * Helper methods to manage blocks and lockouts
    */
   async isBlocked(key: string): Promise<boolean> {
@@ -526,93 +459,6 @@ export class RedisService {
         return false;
       }
       return !!item.value;
-    }
-  }
-
-  async setBlock(key: string, durationSeconds: number): Promise<void> {
-    try {
-      await setKey(key, true, durationSeconds);
-    } catch (error: any) {
-      this.requireSharedState();
-      this.logger.warn(
-        `Redis setBlock failed, using fallback cache: ${error.message}`,
-      );
-      this.fallbackCache.set(key, {
-        value: true,
-        expiry: Date.now() + durationSeconds * 1000,
-      });
-    }
-  }
-
-  async getCooldownRemaining(key: string): Promise<number> {
-    try {
-      const exists = await getKey(key);
-      if (!exists) return 0;
-      const ttl = await redis.ttl(key);
-      return ttl > 0 ? ttl : 0;
-    } catch (error: any) {
-      this.requireSharedState();
-      this.logger.warn(
-        `Redis getCooldownRemaining failed, using fallback cache: ${error.message}`,
-      );
-      const item = this.fallbackCache.get(key);
-      if (!item) return 0;
-      if (item.expiry < Date.now()) {
-        this.fallbackCache.delete(key);
-        return 0;
-      }
-      return Math.ceil((item.expiry - Date.now()) / 1000);
-    }
-  }
-
-  async setCooldown(key: string, durationSeconds: number): Promise<void> {
-    try {
-      await setKey(key, true, durationSeconds);
-    } catch (error: any) {
-      this.requireSharedState();
-      this.logger.warn(
-        `Redis setCooldown failed, using fallback cache: ${error.message}`,
-      );
-      this.fallbackCache.set(key, {
-        value: true,
-        expiry: Date.now() + durationSeconds * 1000,
-      });
-    }
-  }
-
-  async trackUniqueNumberPerIp(
-    ip: string,
-    phone: string,
-    windowSeconds: number,
-    maxUnique: number,
-  ): Promise<boolean> {
-    const key = `ip:numbers:${ip}`;
-    try {
-      const isMember = await redis.sismember(key, phone);
-      if (!isMember) {
-        await redis.sadd(key, phone);
-        const ttl = await redis.ttl(key);
-        if (ttl <= 0) {
-          await redis.expire(key, windowSeconds);
-        }
-      }
-      const count = await redis.scard(key);
-      return count <= maxUnique;
-    } catch (error: any) {
-      this.requireSharedState();
-      this.logger.warn(
-        `Redis trackUniqueNumberPerIp failed, using fallback cache: ${error.message}`,
-      );
-      let entry = this.ipNumbersFallback.get(ip);
-      if (!entry || entry.expiry < Date.now()) {
-        entry = {
-          numbers: new Set<string>(),
-          expiry: Date.now() + windowSeconds * 1000,
-        };
-        this.ipNumbersFallback.set(ip, entry);
-      }
-      entry.numbers.add(phone);
-      return entry.numbers.size <= maxUnique;
     }
   }
 
@@ -636,228 +482,69 @@ export class RedisService {
     }
   }
 
-  private async checkOtpMinuteLimit(target: string): Promise<boolean> {
-    const key = `rate:otp:minute:${target}`;
+  async checkOtpRateLimits(
+    target: string,
+    _ip: string,
+    _deviceFingerprint?: string,
+  ): Promise<{ cooldownSeconds: number }> {
+    // A shared ingress address or device must never exhaust another user's quota.
+    if (await this.isBlocked(`lock:otp:${target}`)) {
+      throw new BadRequestException('Verification temporarily locked. Try again later.');
+    }
+    // Existing review account never sends SMS.
+    if (target === '0123456789') return { cooldownSeconds: 0 };
+
+    const cooldownSeconds = this.otpSetting('OTP_COOLDOWN_SECONDS');
+    const windows = [
+      { key: 'cooldown:otp', limit: 1, seconds: cooldownSeconds },
+      { key: 'rate:otp:minute', limit: this.otpSetting('OTP_MINUTE_LIMIT'), seconds: 60 },
+      { key: 'rate:otp:request', limit: this.otpSetting('OTP_15MIN_LIMIT'), seconds: 900 },
+      { key: 'rate:otp:hourly', limit: this.otpSetting('OTP_HOURLY_LIMIT'), seconds: 3600 },
+      { key: 'rate:otp:daily', limit: this.otpSetting('OTP_DAILY_LIMIT'), seconds: 86400 },
+    ].filter(w => w.limit && w.seconds);
+    if (!windows.length) return { cooldownSeconds };
+
+    const keys = windows.map(w => `${w.key}:${target}`);
+    let retryAfter: number;
     try {
-      // Atomic counter with a fixed 60-second expiry from the first request.
-      const allowed = await redis.eval(
-        `
-        local count = tonumber(redis.call('GET', KEYS[1]) or '0')
-        if count >= 2 then return 0 end
-        count = redis.call('INCR', KEYS[1])
-        if count == 1 then redis.call('EXPIRE', KEYS[1], 60) end
-        return 1
-      `,
-        1,
-        key,
-      );
-      return Number(allowed) === 1;
+      retryAfter = Number(await redis.eval(
+        LIMIT_OTP_SEND, keys.length, ...keys,
+        ...windows.flatMap(w => [w.limit, w.seconds]),
+      ));
     } catch {
       this.requireSharedState();
       const now = Date.now();
-      const item = this.fallbackCache.get(key);
-      const active =
-        item && item.expiry > now ? item : { value: 0, expiry: now + 60000 };
-      if (active.value >= 2) return false;
-      this.fallbackCache.set(key, {
-        value: active.value + 1,
-        expiry: active.expiry,
+      const entries = keys.map((key, i) => {
+        const item = this.fallbackCache.get(key);
+        return item && item.expiry > now
+          ? item : { value: 0, expiry: now + windows[i].seconds * 1000 };
       });
-      return true;
+      retryAfter = Math.max(...entries.map((item, i) =>
+        item.value >= windows[i].limit ? Math.ceil((item.expiry - now) / 1000) : 0,
+      ));
+      if (!retryAfter) {
+        entries.forEach((item, i) => this.fallbackCache.set(keys[i], {
+          value: item.value + 1, expiry: item.expiry,
+        }));
+      }
     }
+    if (retryAfter > 0) {
+      throw new HttpException(
+        `Too many OTP requests. Try again in ${retryAfter} seconds.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    return { cooldownSeconds };
   }
 
-  async checkOtpRateLimits(
-    target: string,
-    ip: string,
-    deviceFingerprint?: string,
-  ): Promise<{ captchaRequired: boolean }> {
-    // OTP rate limit disabled for OTP only
-    this.logger.log(
-      `[checkOtpRateLimits] Rate limit check bypassed for target: ${target}`,
-    );
-    return { captchaRequired: false };
-
-    /*
-    // No SMS is sent for this reserved review number. Do not charge request
-    // quotas or apply resend cooldowns, but never erase verification lockouts.
-    if (target === '0123456789') {
-      if (await this.isBlocked(`lock:otp:${target}`)) {
-        this.logger.warn({ event: 'otp.rate_limit.locked', reason: 'target_locked', target }, 'Verification locked due to too many failed attempts');
-        throw new BadRequestException('Verification locked due to too many failed attempts. Try again in 15 minutes.');
-      }
-      return { captchaRequired: false };
+  private otpSetting(name: string): number {
+    const raw = process.env[name];
+    if (!raw) return 0;
+    const value = Number(raw);
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new Error(`Invalid OTP setting: ${name}`);
     }
-    const cleanTarget = (target || '').replace(/^\+91/, '').replace(/\D/g, '');
-    const isWhitelisted = process.env.NODE_ENV !== 'production' && (
-      ['8130244036', '0123456789', '9999999999'].includes(cleanTarget) ||
-      (process.env.TEST_PHONE_NUMBERS || '')
-        .split(',')
-        .map((p) => p.trim().replace(/^\+91/, ''))
-        .filter(Boolean)
-        .includes(cleanTarget));
-
-    if (isWhitelisted) {
-      this.logger.log(`[checkOtpRateLimits] Whitelisted/test number detected: ${cleanTarget}. Resetting blocks and bypassing rate limits.`);
-      try {
-        await Promise.allSettled([
-          delKey(`rate:otp:daily:${target}`),
-          delKey(`rate:otp:daily:${cleanTarget}`),
-          delKey(`rate:otp:daily:+91${cleanTarget}`),
-          delKey(`rate:otp:hourly:${target}`),
-          delKey(`rate:otp:hourly:${cleanTarget}`),
-          delKey(`rate:otp:hourly:+91${cleanTarget}`),
-          delKey(`rate:otp:request:${target}`),
-          delKey(`rate:otp:request:${cleanTarget}`),
-          delKey(`rate:otp:request:+91${cleanTarget}`),
-          delKey(`lock:otp:${target}`),
-          delKey(`lock:otp:${cleanTarget}`),
-          delKey(`cooldown:otp:${target}`),
-          delKey(`cooldown:otp:${cleanTarget}`),
-          delKey(`cooldown:otp:resends:${target}`),
-          delKey(`cooldown:otp:resends:${cleanTarget}`),
-        ]);
-      } catch (err: any) {
-        this.logger.warn(`Failed to clear Redis keys for whitelisted number: ${err?.message}`);
-      }
-
-      this.fallbackCache.delete(`rate:otp:daily:${target}`);
-      this.fallbackCache.delete(`rate:otp:daily:${cleanTarget}`);
-      this.fallbackCache.delete(`rate:otp:hourly:${target}`);
-      this.fallbackCache.delete(`rate:otp:hourly:${cleanTarget}`);
-      this.fallbackCache.delete(`rate:otp:request:${target}`);
-      this.fallbackCache.delete(`rate:otp:request:${cleanTarget}`);
-      this.fallbackCache.delete(`lock:otp:${target}`);
-      this.fallbackCache.delete(`lock:otp:${cleanTarget}`);
-      this.fallbackCache.delete(`cooldown:otp:${target}`);
-      this.fallbackCache.delete(`cooldown:otp:${cleanTarget}`);
-      this.fallbackCache.delete(`cooldown:otp:resends:${target}`);
-      this.fallbackCache.delete(`cooldown:otp:resends:${cleanTarget}`);
-
-      return { captchaRequired: false };
-    }
-
-    const targetLockKey = `lock:otp:${target}`;
-    const ipBlockKey = `blocklist:ip:${ip}`;
-
-    // 0. Device fingerprint check
-    if (deviceFingerprint) {
-      const isDeviceAllowed = await this.trackDeviceFingerprint(deviceFingerprint, target, 3600, 5);
-      if (!isDeviceAllowed) {
-        this.logger.warn({ event: 'otp.rate_limit.device_blocked', reason: 'suspicious_device', target, ip, deviceFingerprint }, 'Suspicious activity detected from this device');
-        throw new ForbiddenException('Suspicious activity detected from this device. Temporarily blocked.');
-      }
-    }
-
-    // 1. Lock/Blocklist checks
-    const isTargetLocked = await this.isBlocked(targetLockKey);
-    if (isTargetLocked) {
-      this.logger.warn({ event: 'otp.rate_limit.locked', reason: 'target_locked', target }, 'Verification locked due to too many failed attempts');
-      throw new BadRequestException('Verification locked due to too many failed attempts. Try again in 15 minutes.');
-    }
-
-    const isIpBlocked = await this.isBlocked(ipBlockKey);
-    if (isIpBlocked) {
-      this.logger.warn({ event: 'otp.rate_limit.ip_blocked', reason: 'ip_suspicious', target, ip }, 'Access temporarily blocked due to suspicious activity');
-      throw new ForbiddenException('Access temporarily blocked due to suspicious activity.');
-    }
-
-    // 2. Cooldown check
-    const cooldownKey = `cooldown:otp:${target}`;
-    const cooldownRemaining = await this.getCooldownRemaining(cooldownKey);
-    if (cooldownRemaining > 0) {
-      this.logger.warn({ event: 'otp.rate_limit.cooldown', reason: 'cooldown_active', target, cooldownRemaining }, `Cooldown active: ${cooldownRemaining}s remaining`);
-      throw new BadRequestException(`Please wait ${cooldownRemaining} seconds before requesting another OTP.`);
-    }
-
-    // 3. Global limit check (500 requests / hour)
-    const globalLimitKey = `rate:otp:global`;
-    const isGlobalAllowed = await this.checkRateLimit(globalLimitKey, 500, 3600);
-    if (!isGlobalAllowed) {
-      this.logger.warn({ event: 'otp.rate_limit.global', reason: 'global_limit_reached', target, ip }, 'System-wide OTP request limit reached');
-      throw new ServiceUnavailableException('System-wide OTP request limit reached. Please try again later.');
-    }
-
-    // Spike detection: Check 5-minute global count (log critical alert if > 100)
-    const spikeCheckKey = `rate:otp:global:spike-check`;
-    try {
-      let spikeCount = 0;
-      try {
-        spikeCount = (await getKey(spikeCheckKey)) || 0;
-      } catch {
-        const item = this.fallbackCache.get(spikeCheckKey);
-        if (item && item.expiry >= Date.now()) {
-          spikeCount = item.value || 0;
-        }
-      }
-      if (spikeCount >= 100) {
-        this.logger.error(`[CRITICAL ALERT] Abnormal OTP traffic spike detected! Global OTP requests exceeded 100 in the last 5 minutes. Current count: ${spikeCount + 1}`);
-      }
-      await this.incrementRateLimit(spikeCheckKey, 300);
-    } catch (err: any) {
-      this.logger.warn(`Failed to process spike check: ${err.message}`);
-    }
-
-    // 4. IP limit check (30 requests / hour)
-    const ipLimitKey = `rate:otp:ip:${ip}`;
-    const isIpAllowed = await this.checkRateLimit(ipLimitKey, 30, 3600);
-    if (!isIpAllowed) {
-      this.logger.warn({ event: 'otp.rate_limit.ip_limit', reason: 'ip_hourly_limit', target, ip }, 'Too many OTP requests from this IP');
-      throw new BadRequestException('Too many OTP requests from this IP. Try again in an hour.');
-    }
-
-    // 5. IP unique numbers check (5 unique numbers / hour) - Only for phones
-    const isPhone = /^[0-9+]+$/.test(target);
-    if (isPhone) {
-      const isIpUniqueNumberAllowed = await this.trackUniqueNumberPerIp(ip, target, 3600, 5);
-      if (!isIpUniqueNumberAllowed) {
-        await this.setBlock(ipBlockKey, 86400);
-        this.logger.warn({ event: 'otp.rate_limit.ip_unique_numbers', reason: 'too_many_unique_numbers', target, ip }, 'Suspicious activity detected from this IP');
-        throw new ForbiddenException('Suspicious activity detected from this IP. Temporarily blocked.');
-      }
-    }
-
-    // 6. Target daily limit check (configurable, default 20 in prod, 200 in dev/staging)
-    const dailyLimit = Number(process.env.OTP_DAILY_LIMIT) || (process.env.NODE_ENV === 'production' ? 20 : 200);
-    const dailyLimitKey = `rate:otp:daily:${target}`;
-    const isDailyAllowed = await this.checkRateLimit(dailyLimitKey, dailyLimit, 86400);
-    if (!isDailyAllowed) {
-      this.logger.warn({ event: 'otp.rate_limit.daily', reason: 'daily_limit_reached', target, ip }, 'Daily OTP request limit exceeded');
-      throw new BadRequestException('Daily OTP request limit exceeded. Try again tomorrow.');
-    }
-
-    // 6.5. Target hourly limit check (configurable, default 10 in prod, 100 in dev)
-    const hourlyLimit = Number(process.env.OTP_HOURLY_LIMIT) || (process.env.NODE_ENV === 'production' ? 10 : 100);
-    const hourlyLimitKey = `rate:otp:hourly:${target}`;
-    const isHourlyAllowed = await this.checkRateLimit(hourlyLimitKey, hourlyLimit, 3600);
-    if (!isHourlyAllowed) {
-      this.logger.warn({ event: 'otp.rate_limit.hourly', reason: 'hourly_limit_reached', target, ip }, 'Maximum hourly OTP limit reached');
-      throw new BadRequestException('Too many OTP requests. Maximum hourly limit reached. Please try again later.');
-    }
-
-    // 7. Target 15-minute limit check (configurable, default 5 in prod, 50 in dev)
-    const shortLimit = Number(process.env.OTP_15MIN_LIMIT) || (process.env.NODE_ENV === 'production' ? 5 : 50);
-    const targetLimitKey = `rate:otp:request:${target}`;
-    const isTargetAllowed = await this.checkRateLimit(targetLimitKey, shortLimit, 900);
-    if (!isTargetAllowed) {
-      this.logger.warn({ event: 'otp.rate_limit.request', reason: '15min_limit_reached', target, ip }, 'Too many OTP requests in 15 minutes');
-      throw new BadRequestException('Too many OTP requests. Try again in 15 minutes.');
-    }
-
-    if (!(await this.checkOtpMinuteLimit(target))) {
-      this.logger.warn({ event: 'otp.rate_limit.minute', reason: 'minute_limit_reached', target, ip }, 'Maximum 2 OTP requests per minute');
-      throw new BadRequestException('Too many OTP requests. Maximum 2 requests per minute.');
-    }
-
-    // Space OTP requests 30 seconds apart to allow two per minute per target.
-    const cooldownSeconds = 30;
-    await this.setCooldown(cooldownKey, cooldownSeconds);
-    */
-
-    // OTP abuse protection uses server-side limits; no CAPTCHA is required.
-    return {
-      captchaRequired: false,
-    };
+    return value;
   }
 
   /**
@@ -1551,45 +1238,6 @@ export class RedisService {
       };
     } catch {
       return { success: 0, failure: 0, total: 0, avgLatencyMs: 0 };
-    }
-  }
-
-  /**
-   * Track unique numbers/accounts requested per device fingerprint
-   */
-  async trackDeviceFingerprint(
-    fingerprint: string,
-    target: string,
-    windowSeconds: number,
-    maxUnique: number,
-  ): Promise<boolean> {
-    const key = `device:targets:${fingerprint}`;
-    try {
-      const isMember = await redis.sismember(key, target);
-      if (!isMember) {
-        await redis.sadd(key, target);
-        const ttl = await redis.ttl(key);
-        if (ttl <= 0) {
-          await redis.expire(key, windowSeconds);
-        }
-      }
-      const count = await redis.scard(key);
-      return count <= maxUnique;
-    } catch (error: any) {
-      this.requireSharedState();
-      this.logger.warn(
-        `Redis trackDeviceFingerprint failed, using fallback cache: ${error.message}`,
-      );
-      let entry = this.ipNumbersFallback.get(fingerprint);
-      if (!entry || entry.expiry < Date.now()) {
-        entry = {
-          numbers: new Set<string>(),
-          expiry: Date.now() + windowSeconds * 1000,
-        };
-        this.ipNumbersFallback.set(fingerprint, entry);
-      }
-      entry.numbers.add(target);
-      return entry.numbers.size <= maxUnique;
     }
   }
 

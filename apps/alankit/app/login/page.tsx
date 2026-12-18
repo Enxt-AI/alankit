@@ -63,7 +63,7 @@ export default function LoginPage() {
       if (!/^[6-9]\d{9}$/.test(phone) || /^(\d)\1{9}$/.test(phone)) throw new Error("Enter a valid 10-digit Indian mobile number.");
       const result = await authRequest("phone/otp/request", { phone });
       setOtp(["", "", "", "", "", ""]); setStep("phone-otp");
-      setCooldown(result.cooldownRemainingSeconds || 60);
+      setCooldown(result.cooldownRemainingSeconds ?? 0);
       if (result.smsSent === false) setNotice(result.message || "SMS delivery is unavailable. Please try again.");
     });
   }
@@ -79,8 +79,8 @@ export default function LoginPage() {
   function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void run(async () => {
-      await authRequest("email/otp/request", { email: email.trim(), phone });
-      setEmail(email.trim()); setOtp(["", "", "", "", "", ""]); setStep("email-otp"); setCooldown(60);
+      const result = await authRequest("email/otp/request", { email: email.trim(), phone });
+      setEmail(email.trim()); setOtp(["", "", "", "", "", ""]); setStep("email-otp"); setCooldown(result.cooldownRemainingSeconds ?? 0);
     });
   }
   function verifyEmail(event: FormEvent<HTMLFormElement>) {
@@ -102,7 +102,7 @@ export default function LoginPage() {
   function resendOtp() {
     void run(async () => {
       const result = await authRequest(step === "phone-otp" ? "phone/otp/request" : "email/otp/request", step === "phone-otp" ? { phone } : { email, phone });
-      setCooldown(result.cooldownRemainingSeconds || 60); setOtp(["", "", "", "", "", ""]);
+      setCooldown(result.cooldownRemainingSeconds ?? 0); setOtp(["", "", "", "", "", ""]);
       setNotice(result.message || "A new code has been requested.");
     });
   }
@@ -158,8 +158,8 @@ export default function LoginPage() {
     <div className="flex min-h-svh flex-col bg-white font-sans text-zinc-900">
       <Header />
 
-      <main className="flex flex-1 items-center justify-center px-6 py-14 sm:py-20">
-        <div className="w-full max-w-[380px]">
+      <main className="flex flex-1 items-center justify-center bg-slate-50/60 px-4 py-8 sm:px-6 sm:py-12">
+        <div className="w-full max-w-[440px] rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
           <div className="w-full">
             {step !== "phone" && step !== "complete" && (
               <button type="button" onClick={goBack} className="mb-5 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-slate-700">
@@ -239,21 +239,22 @@ export default function LoginPage() {
                 )}
 
                 {isOtpStep && (
-                  <form onSubmit={step === "phone-otp" ? verifyPhone : verifyEmail} className="space-y-5">
-                    <div className="space-y-1 text-center">
-                      <span className="mx-auto mb-2 flex size-10 items-center justify-center rounded-full bg-blue-50">
-                        <ShieldCheck className="size-5 text-[#2563EB]" />
+                  <form onSubmit={step === "phone-otp" ? verifyPhone : verifyEmail} className="space-y-6">
+                    <div className="space-y-3 text-center">
+                      <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-blue-50 ring-1 ring-blue-100">
+                        <ShieldCheck aria-hidden="true" className="size-6 text-[#2563EB]" />
                       </span>
                       <h1 className="text-xl font-medium text-slate-900">{step === "phone-otp" ? "Enter OTP" : "Verify Email"}</h1>
-                      <p className="flex flex-wrap items-center justify-center gap-1 text-sm text-zinc-500">
-                        <span>We&apos;ve sent a 6-digit code to</span>
-                        <span className="font-semibold text-slate-800">{step === "phone-otp" ? `+91 ${phone}` : email}</span>
-                        {step === "phone-otp" && <button type="button" onClick={() => setStep("phone")} className="ml-1 text-xs font-semibold text-[#2563EB] hover:underline">(Edit)</button>}
-                        {step === "email-otp" && <button type="button" onClick={() => setStep("email")} className="ml-1 text-xs font-semibold text-[#2563EB] hover:underline">(Edit)</button>}
+                      <p className="text-sm leading-6 text-zinc-500">
+                        <span className="block">We&apos;ve sent a 6-digit code to</span>
+                        <span className="inline-flex max-w-full items-baseline justify-center gap-2">
+                          <span className="min-w-0 break-all font-semibold text-slate-800">{step === "phone-otp" ? `+91 ${phone}` : email}</span>
+                          <button type="button" onClick={goBack} className="shrink-0 rounded text-sm font-medium text-[#2563EB] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">Edit</button>
+                        </span>
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-6 gap-2" onPaste={handleOtpPaste}>
+                    <div role="group" aria-label="6-digit verification code" className="grid grid-cols-6 gap-2" onPaste={handleOtpPaste}>
                       {otp.map((digit, index) => (
                         <input
                           key={index}
@@ -266,14 +267,14 @@ export default function LoginPage() {
                           onChange={(event) => updateOtp(index, event.target.value)}
                           onKeyDown={(event) => handleOtpKeyDown(index, event)}
                           aria-label={`OTP digit ${index + 1}`}
-                          className="h-12 min-w-0 w-full rounded-lg border border-slate-200 text-center text-lg font-medium text-slate-900 outline-none transition-all focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10"
+                          className="h-12 min-w-0 w-full rounded-lg border border-slate-300 bg-slate-50/50 text-center text-xl font-medium tabular-nums text-slate-900 outline-none transition-all focus:border-[#2563EB] focus:bg-white focus:ring-4 focus:ring-[#2563EB]/10 sm:h-14"
                         />
                       ))}
                     </div>
                     <button aria-busy={busy} disabled={busy} type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] text-base font-medium text-white shadow-none transition-all disabled:cursor-wait disabled:opacity-60 hover:bg-[#1D4ED8]">
                       {busy ? "Verifying..." : "Verify code"} <ArrowRight className="size-[18px]" />
                     </button>
-                    <button type="button" disabled={busy || cooldown > 0} onClick={resendOtp} className="w-full text-sm text-[#2563EB] disabled:text-zinc-400">
+                    <button type="button" disabled={busy || cooldown > 0} onClick={resendOtp} className="min-h-11 w-full rounded-lg text-sm font-medium text-[#2563EB] transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:text-zinc-400 disabled:hover:bg-transparent">
                       {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
                     </button>
                   </form>
@@ -307,7 +308,7 @@ export default function LoginPage() {
                 )}
 
                 {notice && (
-                  <p role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm font-medium text-rose-800">{notice}</p>
+                  <p role="alert" className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800">{notice}</p>
                 )}
 
                 {step === "phone" && (

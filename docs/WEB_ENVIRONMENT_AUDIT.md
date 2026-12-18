@@ -73,7 +73,6 @@ These private settings are not universally required: gateway configuration and i
 | ------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `HOSTNAME`                | Runtime                    | Dockerfile sets `0.0.0.0` for standalone server binding.                                                   |
 | `NEXT_TELEMETRY_DISABLED` | Build + runtime            | Dockerfile sets `1` in both stages.                                                                        |
-| `NODE_OPTIONS`            | Runtime in current Compose | Staging web service sets `--dns-result-order=ipv4first`. General Node setting; no direct application read. |
 | `npm_config_store_dir`    | Build tooling              | Dockerfile sets `/pnpm/store` for package cache configuration. No application runtime need.                |
 
 ## Current deployment gaps

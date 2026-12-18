@@ -1,6 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { PinoNestLogger } from '@repo/logger';
-import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,7 +16,6 @@ export class SchedulerService implements OnModuleInit {
     private ticketHistoryService: TicketHistoryService,
     private prisma: PrismaService,
     private adminPrisma: AdminPrismaService,
-    private configService: ConfigService,
     private schedulerRegistry: SchedulerRegistry,
   ) {}
 
@@ -27,10 +25,7 @@ export class SchedulerService implements OnModuleInit {
 
   private registerCronJobs() {
     // Agent Availability Update
-    const agentCronExpression = this.configService.get(
-      'CRON_AGENT_AVAILABILITY_UPDATE',
-      '0 0 * * *',
-    );
+    const agentCronExpression = '0 0 * * *';
     const agentJob = new CronJob(agentCronExpression, () =>
       this.updateAgentAvailability(),
     );
@@ -38,10 +33,7 @@ export class SchedulerService implements OnModuleInit {
     agentJob.start();
 
     // Auto-Close Resolved Tickets
-    const autoCloseCronExpression = this.configService.get(
-      'CRON_AUTO_CLOSE_RESOLVED',
-      '0 2 * * *',
-    );
+    const autoCloseCronExpression = '0 2 * * *';
     const autoCloseJob = new CronJob(autoCloseCronExpression, () =>
       this.autoCloseResolvedTickets(),
     );
@@ -49,13 +41,13 @@ export class SchedulerService implements OnModuleInit {
     autoCloseJob.start();
 
     this.logger.log(
-      '[SUCCESS] [CRON] Scheduler jobs registered with dynamic cron expressions',
+      '[SUCCESS] [CRON] Scheduler jobs registered with default schedules',
     );
   }
 
 
   /**
-   * Agent Availability Auto-Update - Runs based on CRON_AGENT_AVAILABILITY_UPDATE env var (default: daily at midnight)
+   * Agent Availability Auto-Update - Runs daily at midnight
    * Resets availability for all active support agents
    * Optional feature: Manual login/logout tracking can override this
    */
@@ -87,15 +79,12 @@ export class SchedulerService implements OnModuleInit {
   }
 
   /**
-   * Auto-Close Resolved Tickets - Runs based on CRON_AUTO_CLOSE_RESOLVED env var (default: daily at 2 AM)
-   * Closes tickets that have been resolved for more than the configured days
+   * Auto-Close Resolved Tickets - Runs daily at 2 AM
+   * Closes tickets that have been resolved for more than seven days
    */
   async autoCloseResolvedTickets() {
     try {
-      const daysThreshold = parseInt(
-        this.configService.get('AUTO_CLOSE_RESOLVED_DAYS', '7'),
-        10,
-      );
+      const daysThreshold = 7;
 
       this.logger.log(
         `[INFO] [CRON] Starting auto-close for resolved tickets older than ${daysThreshold} days...`,

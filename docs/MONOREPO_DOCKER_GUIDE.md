@@ -239,9 +239,6 @@ COPY --from=builder /app/deploy /app
 RUN chown -R nestjs:nodejs /app
 USER nestjs
 
-# Set memory limit
-ENV NODE_OPTIONS="--max-old-space-size=200"
-
 # Expose port
 EXPOSE 3000
 
@@ -464,15 +461,6 @@ RUN cd packages/db-ticketing && npx prisma generate
 
 - Required for TypeScript compilation
 - Must happen before dependent packages are built
-
-### Set Appropriate Memory Limits for Production
-
-```dockerfile
-ENV NODE_OPTIONS="--max-old-space-size=200"
-```
-
-- Prevents memory exhaustion on t2.micro instances
-- Balances performance with resource constraints
 
 ### Use Multi-Stage Builds to Minimize Image Size
 

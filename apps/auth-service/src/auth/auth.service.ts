@@ -168,7 +168,7 @@ export class AuthService {
     }
 
     try {
-      await this.redis.checkOtpRateLimits(mobile, ip, deviceFingerprint);
+      const { cooldownSeconds } = await this.redis.checkOtpRateLimits(mobile, ip, deviceFingerprint);
 
       let otp = this.generateOTP();
       let isPlayStoreTestAccount = false;
@@ -193,7 +193,7 @@ export class AuthService {
         mobile,
         this.hashOtp(otp),
         300,
-        isPlayStoreTestAccount ? 0 : 30,
+        cooldownSeconds,
         { key: lockKey, token: acquired },
       );
 
@@ -672,19 +672,6 @@ export class AuthService {
     );
     return sessionId; // Return raw opaque session ID
   }
-
-  // ==========================================================================
-  // >>> TEST ACCOUNT BYPASS -- START
-  // ==========================================================================
-  // PURPOSE: Hardcoded bypass for internal company testing.
-  // The phone number 9999999999 is reserved for a pre-seeded test user.
-  // When this phone is detected, OTP generation and SMS delivery are SKIPPED
-  // entirely. Instead, the user is looked up directly and a JWT is issued.
-  //
-  // THIS IS INTENTIONAL AND TEMPORARY. Remove once automated E2E testing
-  // infrastructure is in place.
-  //
-  // SECURITY NOTE: The test phone is a non-routable number. The bypass
 
   /**
    * Admin login with email and password
@@ -1639,39 +1626,8 @@ export class AuthService {
     }
 
     try {
-      // Check active cooldown in Redis first
-      const cleanPhone = (phone || '').replace(/^\+91/, '').replace(/\D/g, '');
-      const isWhitelisted =
-        process.env.NODE_ENV !== 'production' &&
-        (['8130244036', '0123456789', '9999999999'].includes(cleanPhone) ||
-          (process.env.TEST_PHONE_NUMBERS || '')
-            .split(',')
-            .map((p) => p.trim().replace(/^\+91/, ''))
-            .filter(Boolean)
-            .includes(cleanPhone));
-
-      const existingRecord = await this.redis.getOTPRecord?.(phone);
       const now = Date.now();
-
-      /*
-      // OTP cooldown check commented out for OTP testing
-      if (phone !== '0123456789' && !isWhitelisted && existingRecord && existingRecord.cooldownUntil && now < existingRecord.cooldownUntil) {
-        const remainingMs = existingRecord.cooldownUntil - now;
-        const remainingSeconds = Math.ceil(remainingMs / 1000);
-        this.logger.log(`Active OTP cooldown for ${phone}: ${remainingSeconds}s remaining`);
-
-        return {
-          success: true,
-          activeSession: true,
-          cooldownActive: true,
-          cooldownRemainingSeconds: remainingSeconds,
-          cooldownUntil: existingRecord.cooldownUntil,
-          message: `Code already sent. You can request a new one in ${remainingSeconds}s.`,
-        };
-      }
-      */
-
-      await this.redis.checkOtpRateLimits(phone, ip, deviceFingerprint);
+      const { cooldownSeconds } = await this.redis.checkOtpRateLimits(phone, ip, deviceFingerprint);
 
       let otp = this.generateOTP();
       let isPlayStoreTestAccount = false;
@@ -1691,8 +1647,6 @@ export class AuthService {
         );
       }
 
-      // Store hashed OTP in Redis with 300s TTL and 30s resend cooldown
-      const cooldownSeconds = isPlayStoreTestAccount ? 0 : 30;
       const cooldownUntil = now + cooldownSeconds * 1000;
       await this.redis.setOTP(phone, this.hashOtp(otp), 300, cooldownSeconds, {
         key: lockKey,
@@ -1935,7 +1889,7 @@ export class AuthService {
     captchaToken?: string,
     deviceFingerprint?: string,
     phone?: string,
-  ): Promise<{ success: boolean; message: string; captchaRequired?: boolean }> {
+  ): Promise<{ success: boolean; message: string; captchaRequired?: boolean; cooldownRemainingSeconds?: number }> {
     const normalizedEmail = email.trim().toLowerCase();
 
     // If phone is provided (phone-first signup flow), verify that this email isn't already taken by another account with a different phone
@@ -1963,7 +1917,7 @@ export class AuthService {
     }
 
     try {
-      await this.redis.checkOtpRateLimits(
+      const { cooldownSeconds } = await this.redis.checkOtpRateLimits(
         normalizedEmail,
         ip,
         deviceFingerprint,
@@ -1988,7 +1942,7 @@ export class AuthService {
       }
 
       // Store in Redis with 5-minute expiry
-      await this.redis.setOTP(normalizedEmail, this.hashOtp(otp), 300, 30, {
+      await this.redis.setOTP(normalizedEmail, this.hashOtp(otp), 300, cooldownSeconds, {
         key: lockKey,
         token: acquired,
       });
@@ -2015,7 +1969,7 @@ export class AuthService {
         );
       }
 
-      return { success: true, message: 'OTP sent to your email.' };
+      return { success: true, message: 'OTP sent to your email.', cooldownRemainingSeconds: cooldownSeconds };
     } finally {
       await this.redis.releaseLock(lockKey, acquired);
     }
@@ -2328,7 +2282,7 @@ export class AuthService {
     }
 
     try {
-      await this.redis.checkOtpRateLimits(redisKey, ip, deviceFingerprint);
+      const { cooldownSeconds } = await this.redis.checkOtpRateLimits(redisKey, ip, deviceFingerprint);
 
       const otp = this.generateOTP();
 
@@ -2341,7 +2295,7 @@ export class AuthService {
       }
 
       // Store in Redis with 5-minute expiry
-      await this.redis.setOTP(redisKey, this.hashOtp(otp), 300, 30, {
+      await this.redis.setOTP(redisKey, this.hashOtp(otp), 300, cooldownSeconds, {
         key: lockKey,
         token: acquired,
       });

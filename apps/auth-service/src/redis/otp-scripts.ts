@@ -31,24 +31,6 @@ export const CONSUME_OTP = `
   return tonumber(ARGV[2]) - record.retries
 `;
 
-export const RATE_LIMIT = `
-  local count = tonumber(redis.call('GET', KEYS[1]) or '0')
-  if count >= tonumber(ARGV[1]) then return 0 end
-  count = redis.call('INCR', KEYS[1])
-  if redis.call('PTTL', KEYS[1]) < 0 then
-    redis.call('EXPIRE', KEYS[1], ARGV[2])
-  end
-  return 1
-`;
-
-export const INCREMENT_COUNTER = `
-  local count = redis.call('INCR', KEYS[1])
-  if redis.call('PTTL', KEYS[1]) < 0 then
-    redis.call('EXPIRE', KEYS[1], ARGV[1])
-  end
-  return count
-`;
-
 export const RELEASE_LOCK = `
   if redis.call('GET', KEYS[1]) == ARGV[1] then
     return redis.call('DEL', KEYS[1])
@@ -65,4 +47,23 @@ export const UPDATE_DELIVERY = `
   record.deliveryStatus = ARGV[2]
   redis.call('SET', KEYS[1], cjson.encode(record), 'PX', ttl)
   return 1
+`;
+
+// Check every window before charging any of them. Denied resends cost nothing.
+export const LIMIT_OTP_SEND = `
+  local wait = 0
+  for i, key in ipairs(KEYS) do
+    -- Older cooldown keys stored a JSON boolean. Respect their remaining TTL.
+    local count = tonumber(redis.call('GET', key) or '0') or 1
+    if count >= tonumber(ARGV[2*i-1]) then
+      wait = math.max(wait, redis.call('TTL', key), 1)
+    end
+  end
+  if wait > 0 then return wait end
+  for i, key in ipairs(KEYS) do
+    if redis.call('INCR', key) == 1 then
+      redis.call('EXPIRE', key, ARGV[2*i])
+    end
+  end
+  return 0
 `;

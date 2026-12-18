@@ -4,7 +4,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PinoNestLogger } from '@repo/logger';
-import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { AdminPrismaService } from '../prisma/admin-prisma.service';
 import { TicketHistoryService } from '../ticket-history/ticket-history.service';
@@ -23,34 +22,15 @@ export class AssignmentService {
     private adminPrisma: AdminPrismaService,
     private ticketHistoryService: TicketHistoryService,
     private notificationService: NotificationService,
-    private configService: ConfigService,
   ) {}
 
   /**
-   * Automatically assign a ticket based on configured strategy
+   * Automatically assign a ticket using round-robin
    * @param ticketId - ID of ticket to assign
    * @returns Assigned ticket or null if no agents available
    */
   async autoAssignTicket(ticketId: string): Promise<Ticket | null> {
-    const strategy = this.configService.get<string>(
-      'TICKET_ASSIGNMENT_STRATEGY',
-      'round-robin',
-    );
-
-    this.logger.log(
-      `[PROCESSING] Auto-assigning ticket ${ticketId} using strategy: ${strategy}`,
-    );
-
-    switch (strategy) {
-      case 'round-robin':
-        return await this.assignTicketRoundRobin(ticketId);
-      case 'workload':
-        return await this.assignTicketByWorkload(ticketId);
-      default:
-        throw new BadRequestException(
-          `Invalid assignment strategy: ${strategy}. Valid options: 'round-robin', 'workload'`,
-        );
-    }
+    return this.assignTicketRoundRobin(ticketId);
   }
 
   /**

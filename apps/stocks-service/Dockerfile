@@ -135,10 +135,6 @@ USER nestjs
 # Expose the port that stocks-service listens on
 EXPOSE 3003
 
-# Set Node.js memory limit to 200MB to fit within 1GB EC2 t2.micro constraints
-# Approximately 250MB available per service after OS overhead
-ENV NODE_OPTIONS="--max-old-space-size=200"
-
 # Use dumb-init as entrypoint to handle signals properly
 ENTRYPOINT ["dumb-init", "--"]
 

@@ -332,15 +332,6 @@ EMAIL_MOCK_MODE=false
 | `RAZORPAY_KEY_ID`                     | Stocks                        | No       | Razorpay key ID                         | `rzp_test_xxx`                                   |
 | `RAZORPAY_KEY_SECRET`                 | Stocks                        | No       | Razorpay key secret                     | `secret`                                         |
 | `FRONTEND_URL`                        | Stocks, Ticketing             | Yes      | Vercel app URL                          | `https://app.vercel.app`                         |
-| `SLA_URGENT_HOURS`                    | Ticketing                     | No       | SLA for urgent tickets                  | `4`                                              |
-| `SLA_HIGH_HOURS`                      | Ticketing                     | No       | SLA for high priority                   | `24`                                             |
-| `SLA_MEDIUM_HOURS`                    | Ticketing                     | No       | SLA for medium priority                 | `48`                                             |
-| `SLA_LOW_HOURS`                       | Ticketing                     | No       | SLA for low priority                    | `72`                                             |
-| `TICKET_ASSIGNMENT_STRATEGY`          | Ticketing                     | No       | Assignment strategy                     | `round-robin`                                    |
-| `CRON_SLA_BREACH_CHECK`               | Ticketing                     | No       | SLA check schedule                      | `*/15 * * * *`                                   |
-| `CRON_AGENT_AVAILABILITY_UPDATE`      | Ticketing                     | No       | Agent availability update               | `0 0 * * *`                                      |
-| `CRON_AUTO_CLOSE_RESOLVED`            | Ticketing                     | No       | Auto-close schedule                     | `0 2 * * *`                                      |
-| `AUTO_CLOSE_RESOLVED_DAYS`            | Ticketing                     | No       | Auto-close after days                   | `7`                                              |
 | `NEXT_PUBLIC_AUTH_SERVICE_URL`        | Frontend                      | Yes      | Auth service URL                        | `http://ip/api/auth`                             |
 | `NEXT_PUBLIC_STOCKS_SERVICE_URL`      | Frontend                      | Yes      | Stocks service URL                      | `http://ip/api/stocks`                           |
 | `NEXT_PUBLIC_TICKETING_SERVICE_URL`   | Frontend                      | Yes      | Ticketing service URL                   | `http://ip/api/tickets`                          |

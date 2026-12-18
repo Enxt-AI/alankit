@@ -46,7 +46,6 @@ The key is read inside request processing, not during module initialization. The
 | `PORT` | Runtime | Dockerfile sets `8000`; Compose maps `8000:8000`. The standalone server reads it. The `dev` script explicitly selects port 8000; the `start` script is only `next start`, so outside Docker set PORT=8000 if you want that port instead of Next.js's default 3000. |
 | `HOSTNAME` | Runtime | Dockerfile sets `0.0.0.0` for standalone server binding. |
 | `NEXT_TELEMETRY_DISABLED` | Build + runtime | Dockerfile sets `1` in both stages. |
-| `NODE_OPTIONS` | Runtime in current Compose | Staging Compose sets `--dns-result-order=ipv4first`. General Node process setting; not directly read by application code. |
 | `npm_config_store_dir` | Build tooling | Dockerfile sets `/pnpm/store` for dependency-cache configuration. Not needed by the application at runtime. |
 
 Sources: `apps/rm-distributors/Dockerfile:16,41,53-55,75-77`, `apps/rm-distributors/package.json:6-8`, `docker-compose.staging.yml:348-362`.
@@ -98,7 +97,6 @@ npm_config_store_dir=/pnpm/store
 PORT=8000
 HOSTNAME=0.0.0.0
 NEXT_TELEMETRY_DISABLED=1
-NODE_OPTIONS=--dns-result-order=ipv4first
 ```
 
 For the intended gateway deployment, provide BACKEND_ORIGIN at build time and COOKIE_ENCRYPTION_KEY at runtime, retaining the current production/port/bind settings. Wire the build setting through Docker and Compose first; the existing runtime env_file is insufficient.

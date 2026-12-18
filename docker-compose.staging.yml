@@ -55,7 +55,6 @@ services:
       NODE_ENV: ${NODE_ENV}
       PORT: ${AUTH_SERVICE_PORT}
       ALLOW_CONSOLE_OTP_FALLBACK: ${ALLOW_CONSOLE_OTP_FALLBACK}
-      NODE_OPTIONS: ${AUTH_NODE_OPTIONS}
     restart: unless-stopped
     networks:
       - staging-network
@@ -86,7 +85,6 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV}
       PORT: ${STOCKS_SERVICE_PORT}
-      NODE_OPTIONS: ${STOCKS_NODE_OPTIONS}
     restart: unless-stopped
     networks:
       - staging-network
@@ -116,7 +114,6 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV}
       ESIGN_CONCURRENCY: ${ESIGN_CONCURRENCY}
-      NODE_OPTIONS: ${ESIGN_NODE_OPTIONS}
     restart: unless-stopped
     stop_grace_period: 120s
     networks:
@@ -144,7 +141,6 @@ services:
       NODE_ENV: ${NODE_ENV}
       PORT: ${TICKETING_SERVICE_PORT}
       TICKETING_DATABASE_URL: ${TICKETING_DATABASE_URL}
-      NODE_OPTIONS: ${TICKETING_NODE_OPTIONS}
     restart: unless-stopped
     networks:
       - staging-network
@@ -175,7 +171,6 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV}
       PORT: ${PAYMENTS_SERVICE_PORT}
-      NODE_OPTIONS: ${PAYMENTS_NODE_OPTIONS}
     restart: unless-stopped
     networks:
       - staging-network
@@ -205,7 +200,6 @@ services:
       NODE_ENV: ${NODE_ENV}
       PORT: ${ALANKIT_PORT}
       BACKEND_ORIGIN: ${BACKEND_ORIGIN}
-      NODE_OPTIONS: ${ALANKIT_NODE_OPTIONS}
     restart: unless-stopped
     networks:
       - staging-network

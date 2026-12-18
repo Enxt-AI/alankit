@@ -1,7 +1,7 @@
 # OTP login deployment
 
 Phone and email login use random six-digit codes with a five-minute expiry.
-Phone resends have a 30-second cooldown. The fifth wrong attempt immediately
+The auth service controls the resend cooldown. The fifth wrong attempt immediately
 locks verification for 15 minutes. CAPTCHA is not used or required.
 
 Verification, attempt counting, expiry preservation, lockout and successful code
@@ -48,11 +48,11 @@ sessions from earlier deployments are not deleted by this change.
   review phone OTP. This is a shared review account accessible with these public
   credentials; use only demo data in it.
   This shared number does not send SMS, so it is exempt from OTP request quotas
-  and resend cooldowns, including IP/device/global send budgets. Existing exhausted
+  and resend cooldowns. Existing exhausted
   counters and resend cooldowns are ignored after deployment. Failed-verification
   lockouts, one-time code consumption and generation locks still apply. Other
-  phone numbers and email addresses keep all limits. Endpoint-level HTTP throttling
-  remains in place.
+  phone numbers and email addresses use the configured quotas. Phone and email
+  OTP routes skip the NestJS throttle.
 - All auth instances and SMS workers must share the same Redis deployment and
   database. Redis must support Lua scripts. These multi-key scripts target the
   existing standalone Redis configuration, not Redis Cluster with independent
@@ -72,10 +72,28 @@ sessions from earlier deployments are not deleted by this change.
   optional DPoP `publicKey` to `/auth/signup/complete` to receive the login token.
   Browser clients use the HttpOnly `pending_signup` cookie automatically.
   Cookie domain, HTTPS and credentialed requests must be configured correctly.
-- Existing default limits remain: 2 sends/minute, 5/15 minutes, 10/hour and 20/day
-  per target in production, 30/hour per IP and 500/hour globally. Target limits
-  are configurable through `OTP_15MIN_LIMIT`, `OTP_HOURLY_LIMIT` and
-  `OTP_DAILY_LIMIT`. Successful login no longer resets hourly/daily budgets.
+## OTP send limits
+
+Set these environment variables on the K3s auth-service pod before rollout.
+Example values for one recipient are shown below.
+
+```dotenv
+OTP_COOLDOWN_SECONDS=30
+OTP_MINUTE_LIMIT=2
+OTP_15MIN_LIMIT=5
+OTP_HOURLY_LIMIT=10
+OTP_DAILY_LIMIT=20
+```
+
+Each setting accepts a nonnegative integer. Zero or an absent value disables
+that window. Leaving all five unset disables send quotas. Restart the pod after
+changing environment variables. The login page uses the returned cooldown.
+
+Redis counts admitted requests per recipient before delivery. Each window
+starts at the first accepted request. Rejections return HTTP 429 without
+consuming another quota. Login clears short windows and keeps hourly and daily
+counts. IP, device and global traffic cannot exhaust another recipient's quota.
+Monitor aggregate SMS volume separately for abuse across many recipients.
 
 ## Delivery reporting
 
