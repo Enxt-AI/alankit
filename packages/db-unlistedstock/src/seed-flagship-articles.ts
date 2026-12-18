@@ -13,7 +13,7 @@
  *   pnpm --filter db-unlistedstock seed:articles
  */
 import "dotenv/config";
-import { PrismaClient } from "../generated/prisma";
+import { PrismaClient } from "./index";
 
 const prisma = new PrismaClient();
 

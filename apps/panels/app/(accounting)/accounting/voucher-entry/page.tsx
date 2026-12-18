@@ -1154,7 +1154,7 @@ export default function VoucherEntryPage() {
                     onSelect={(d) => {
                       if (d) setDate(formatDateObjToYMD(d));
                     }}
-                    initialFocus
+                    autoFocus
                   />
                 </PopoverContent>
               </Popover>
@@ -1191,7 +1191,7 @@ export default function VoucherEntryPage() {
                     onSelect={(d) => {
                       if (d) setRefDate(formatDateObjToYMD(d));
                     }}
-                    initialFocus
+                    autoFocus
                   />
                 </PopoverContent>
               </Popover>

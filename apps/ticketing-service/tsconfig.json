@@ -19,7 +19,15 @@
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true,
     "paths": {
-      "db/client": ["../../packages/db/dist/index"]
-    }
+      "db/client": [
+        "../../packages/db/dist/index"
+      ]
+    },
+    "strict": false,
+    "rootDir": "./src",
+    "types": [
+      "node",
+      "jest"
+    ]
   }
 }

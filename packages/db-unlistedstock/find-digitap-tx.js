@@ -11,6 +11,7 @@
 
 const path = require('path');
 const fs = require('fs');
+const { PrismaPg } = require('@prisma/adapter-pg');
 
 // ── 1. Load Environment Variables ──────────────────────────────────────────
 function loadEnv(envPath) {
@@ -68,9 +69,7 @@ try {
 
 function createPrisma(url) {
   return new PrismaClient({
-    datasources: {
-      db: { url },
-    },
+    adapter: new PrismaPg({ connectionString: url, connectionTimeoutMillis: 5000 }),
   });
 }
 

@@ -1,6 +1,6 @@
-import type { RedisOptions } from 'ioredis';
+import type { QueueOptions } from 'bull';
 
-export function getBullRedisOptions(redisUrl: string): RedisOptions {
+export function getBullRedisOptions(redisUrl: string): Exclude<QueueOptions['redis'], string | undefined> {
   const url = new URL(redisUrl);
   const isTls = url.protocol === 'rediss:';
   if (!isTls && url.protocol !== 'redis:') {

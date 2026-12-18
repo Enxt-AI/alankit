@@ -83,8 +83,8 @@ export function PortfolioCharts() {
                 ticks={[1500, 2000, 2500, 3000, 3500, 4000]}
               />
               <Tooltip
-                formatter={(value: number) => [
-                  formatCurrency(value),
+                formatter={(value) => [
+                  formatCurrency(Number(value ?? 0)),
                   "Portfolio Value",
                 ]}
                 contentStyle={{

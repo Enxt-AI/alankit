@@ -22,7 +22,7 @@ export class PrismaService
     super(
       dbUrl
         ? {
-            datasources: { db: { url: dbUrl } },
+            connectionString: dbUrl,
             log: isDev ? ['warn', 'error'] : ['error'],
           }
         : {

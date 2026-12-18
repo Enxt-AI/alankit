@@ -890,7 +890,7 @@ export default function DistributorsPage() {
                             boxShadow: "0 8px 30px rgba(15,23,42,0.08)",
                           }}
                           labelClassName="font-bold text-gray-800"
-                          formatter={(value: any, name: string) => {
+                          formatter={(value, name) => {
                             const formattedValue =
                               chartMetric === "revenue"
                                 ? `₹${Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`

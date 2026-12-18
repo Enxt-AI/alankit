@@ -15,16 +15,17 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "pino": "^9.6.0"
+    "pino": "^10.4.0"
   },
   "devDependencies": {
-    "@nestjs/common": "^11.1.8",
-    "@types/node": "^22.15.3",
-    "fastify": "^5.6.1",
-    "typescript": "^5.7.3"
+    "@nestjs/common": "^12.7.3",
+    "@types/node": "^26.6.12",
+    "fastify": "^5.12.10",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2"
   },
   "peerDependencies": {
-    "@nestjs/common": "^11.0.0",
+    "@nestjs/common": "^12.7.3",
     "fastify": "^5.0.0"
   }
 }

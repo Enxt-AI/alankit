@@ -69,7 +69,7 @@ export function DatePicker({
           onSelect={(d) => {
             if (onChange && d) onChange(formatDateObjToYMD(d));
           }}
-          initialFocus
+          autoFocus
         />
       </PopoverContent>
     </Popover>

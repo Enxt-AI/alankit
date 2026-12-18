@@ -1,7 +1,8 @@
 'use client';
 
 import { CardTitle } from '@/components/ui/card';
-import { Users, TrendingUp, DollarSign, Wallet, Facebook, Instagram, Search, Twitter, Database, CalendarDays } from 'lucide-react';
+import { Users, TrendingUp, DollarSign, Wallet, Search, Database, CalendarDays } from 'lucide-react';
+import { FaFacebook as Facebook, FaInstagram as Instagram, FaTwitter as Twitter } from 'react-icons/fa6';
 import type { MarketingCampaign } from '@/lib/marketing-api';
 
 interface CampaignStatsCardProps {

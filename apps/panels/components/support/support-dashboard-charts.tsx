@@ -122,7 +122,7 @@ export function SupportDashboardCharts({ stats }: SupportDashboardChartsProps) {
                     </Pie>
                     <Tooltip
                       content={({ active, payload }) => {
-                        if (active && payload && payload.length) {
+                        if (active && payload?.[0]) {
                           const data = payload[0].payload;
                           return (
                             <div className="bg-slate-900/95 backdrop-blur-md text-white text-xs px-3 py-2 rounded-xl shadow-xl border border-slate-800">
@@ -212,7 +212,7 @@ export function SupportDashboardCharts({ stats }: SupportDashboardChartsProps) {
                   <Tooltip
                     cursor={{ fill: 'rgba(241, 245, 249, 0.6)' }}
                     content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
+                      if (active && payload?.[0]) {
                         const data = payload[0].payload;
                         return (
                           <div className="bg-slate-900/95 backdrop-blur-md text-white text-xs px-3 py-2 rounded-xl shadow-xl border border-slate-800">
@@ -287,7 +287,7 @@ export function SupportDashboardCharts({ stats }: SupportDashboardChartsProps) {
                   />
                   <Tooltip
                     content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
+                      if (active && payload?.[0]) {
                         const data = payload[0].payload;
                         return (
                           <div className="bg-slate-900/95 backdrop-blur-md text-white text-xs px-3 py-2 rounded-xl shadow-xl border border-slate-800">

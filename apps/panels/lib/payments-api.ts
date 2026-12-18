@@ -1,4 +1,4 @@
-import { paymentsApi } from './api-client';
+import { paymentsApi, stocksApi } from './api-client';
 import {
   CreatePaymentOrderResponse,
   VerifyPaymentDto,

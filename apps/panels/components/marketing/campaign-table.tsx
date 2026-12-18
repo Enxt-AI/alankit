@@ -1,7 +1,8 @@
 'use client';
 
 import { format } from 'date-fns';
-import { Edit2, Trash2, Facebook, Instagram, Search, Twitter, Database, Megaphone } from 'lucide-react';
+import { Edit2, Trash2, Search, Database, Megaphone } from 'lucide-react';
+import { FaFacebook as Facebook, FaInstagram as Instagram, FaTwitter as Twitter } from 'react-icons/fa6';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';

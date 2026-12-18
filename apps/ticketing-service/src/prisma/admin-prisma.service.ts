@@ -29,9 +29,7 @@ export class AdminPrismaService
       : ['warn', 'error'];
 
     super({
-      datasources: {
-        db: { url: dbUrl },
-      },
+      connectionString: dbUrl,
       log: logConfig,
     });
 

@@ -702,7 +702,7 @@ export default function SalesTrackingPage() {
                           boxShadow: "0 4px 12px rgba(0, 0, 0, 0.05)",
                         }}
                         labelClassName="font-bold text-gray-800"
-                        formatter={(value: any, name: string) => {
+                        formatter={(value, name) => {
                           const formattedValue =
                             chartMetric === "revenue"
                               ? `₹${Number(value).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`

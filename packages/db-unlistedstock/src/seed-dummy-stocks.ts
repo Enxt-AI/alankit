@@ -1,4 +1,4 @@
-import { PrismaClient } from '../generated/prisma';
+import { PrismaClient } from './index';
 import * as XLSX from 'xlsx';
 
 const prisma = new PrismaClient();
