@@ -89,9 +89,6 @@ function getCandidateBaseUrls(): string[] {
     candidates.push(trimmed);
   };
 
-  // 1. Explicit environment variables
-  add(process.env.MINIO_ENDPOINT);
-  add(process.env.MINIO_PUBLIC_URL);
 
   // 2. Production / Staging candidates
   if (process.env.NODE_ENV === "production") {
@@ -156,11 +153,6 @@ function getPublicOrigin(request: NextRequest): string {
     !forwardedHost.includes("localhost")
   ) {
     return `${forwardedProto}://${forwardedHost}`;
-  }
-
-  const publicPanelsUrl = process.env.NEXT_PUBLIC_PANELS_URL;
-  if (publicPanelsUrl) {
-    return publicPanelsUrl.replace(/\/+$/, "");
   }
 
   return request.nextUrl.origin;

@@ -1,20 +1,11 @@
 import axios from 'axios';
 
-function resolveTicketingBaseURL(envValue: string | undefined): string {
-  const fallback = '/api';
-  const raw = (envValue || '').trim();
-  if (!raw) return fallback;
-  if (raw.startsWith('/')) return raw;
 
-  const origin = raw.replace(/\/$/, '');
-  if (origin.endsWith('/api')) return origin;
-  return `${origin}/api`;
-}
 
 import { requestInterceptor, requestErrorInterceptor } from './api-client';
 
 const supportTicketsApi = axios.create({
-  baseURL: resolveTicketingBaseURL(process.env.NEXT_PUBLIC_TICKETING_SERVICE_URL),
+  baseURL: '/api',
   withCredentials: true,
   timeout: 60000,
 });

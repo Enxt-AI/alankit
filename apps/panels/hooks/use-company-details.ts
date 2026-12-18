@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-const STOCKS_SERVICE_URL = (
-  process.env.NEXT_PUBLIC_STOCKS_SERVICE_URL || 'http://127.0.0.1:3003'
-).replace(/\/$/, '');
+const STOCKS_SERVICE_URL = '/api';
 
 async function fetchCompanyDetails(cin: string): Promise<{ description: string | null }> {
   const res = await fetch(

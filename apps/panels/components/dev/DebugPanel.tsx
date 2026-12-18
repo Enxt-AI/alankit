@@ -24,9 +24,9 @@ export function DebugPanel() {
   // Test Zustand store
   const { count, message, increment, decrement } = useTestStore();
 
-  // Get environment variables
-  const authServiceUrl = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
-  const stocksServiceUrl = process.env.NEXT_PUBLIC_STOCKS_SERVICE_URL;
+  // Same-origin API routes
+  const authServiceUrl = "/api";
+  const stocksServiceUrl = "/api";
 
   const handleShadcnTest = () => {
     // Use console.log instead of alert for better UX
@@ -56,19 +56,11 @@ export function DebugPanel() {
         </Button>
       </div>
 
-      {/* Environment Variables Display */}
+      {/* API Routes */}
       <div className="p-4 border rounded-lg">
-        <h3 className="font-bold mb-2">Environment Variables:</h3>
-        {authServiceUrl ? (
-          <p className="text-green-600"> AUTH_SERVICE_URL: {authServiceUrl}</p>
-        ) : (
-          <p className="text-red-600">❌ AUTH_SERVICE_URL: undefined (check .env.local)</p>
-        )}
-        {stocksServiceUrl ? (
-          <p className="text-green-600"> STOCKS_SERVICE_URL: {stocksServiceUrl}</p>
-        ) : (
-          <p className="text-red-600">❌ STOCKS_SERVICE_URL: undefined (check .env.local)</p>
-        )}
+        <h3 className="font-bold mb-2">API Routes:</h3>
+        <p>Auth API: {authServiceUrl}</p>
+        <p>Stocks API: {stocksServiceUrl}</p>
       </div>
 
       {/* API Health Check Test */}

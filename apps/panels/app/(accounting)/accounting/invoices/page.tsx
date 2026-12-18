@@ -269,13 +269,8 @@ export default function InvoicesPage() {
           localStorage.getItem("accessToken") ||
           localStorage.getItem("token") ||
           "";
-        const stocksApiUrl =
-          process.env.NEXT_PUBLIC_STOCKS_SERVICE_URL || "/api";
-        const apiBase = stocksApiUrl.replace(/\/$/, "").endsWith("/api")
-          ? stocksApiUrl.replace(/\/$/, "")
-          : `${stocksApiUrl.replace(/\/$/, "")}/api`;
         const res = await fetch(
-          `${apiBase}/orders/${invoice.orderId}/invoice`,
+          `/api/orders/${invoice.orderId}/invoice`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },

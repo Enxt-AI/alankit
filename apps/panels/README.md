@@ -34,9 +34,6 @@ Create `apps/panels/.env.local` using `apps/panels/.env.local.example` as a refe
 
 Common values for local dev:
 
-- `NEXT_PUBLIC_AUTH_SERVICE_URL=http://localhost:3002/api`
-- `NEXT_PUBLIC_STOCKS_SERVICE_URL=http://localhost:3003/api`
-- `NEXT_PUBLIC_TICKETING_SERVICE_URL=http://localhost:3001/api`
 
 ## Run Locally
 
