@@ -4,7 +4,7 @@
   "scripts": {
     "build:node": "turbo run build --filter=alankit... --filter=panels... --filter=rm-distributors... --filter=auth-service... --filter=stocks-service... --filter=payments-service... --filter=ticketing-service...",
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter=!email-service",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
