@@ -82,3 +82,20 @@ agent.md
 opencode.json
 
 *.tsbuildinfo
+
+
+QODER.md
+opencode.jsonc
+GEMINI.md
+CODEBUDDY.md
+CLAUDE.md
+.windsurfrules
+.mcp.json
+.cursorrules
+.qoder
+.kiro
+.github
+.gemini
+.codebuddy
+.claude
+AGENTS.md

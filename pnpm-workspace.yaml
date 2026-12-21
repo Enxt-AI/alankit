@@ -105,6 +105,7 @@ allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': false
   bcrypt: true
+  better-sqlite3: false
   msgpackr-extract: true
   prisma: true
   puppeteer: false

@@ -31,6 +31,6 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "dependencies": {
-    "prisma-field-encryption": "^1.6.0"
+    "prisma-field-encryption-prisma7": "0.0.0-semantically-released"
   }
 }
