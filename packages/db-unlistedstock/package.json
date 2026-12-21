@@ -14,6 +14,7 @@
     "generate": "prisma generate",
     "find:digitap": "node find-digitap-tx.js",
     "seed": "ts-node src/seed.ts",
+    "seed:dev": "ts-node src/seed-dev.ts",
     "seed:articles": "ts-node src/seed-flagship-articles.ts",
     "seed:prices": "ts-node src/seed-stock-prices.ts",
     "feed:purchases": "ts-node src/feed-purchase-vouchers.ts"

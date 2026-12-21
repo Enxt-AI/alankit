@@ -77,6 +77,8 @@ unlisted_backup.dump
 
 /tmp
 
+.env.example
+
 # OpenCode / agent config
 agent.md
 opencode.json
