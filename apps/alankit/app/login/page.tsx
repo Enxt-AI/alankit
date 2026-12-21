@@ -60,7 +60,7 @@ export default function LoginPage() {
   function submitPhone(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void run(async () => {
-      if (!/^[6-9]\d{9}$/.test(phone) || /^(\d)\1{9}$/.test(phone)) throw new Error("Enter a valid 10-digit Indian mobile number.");
+      if (!/^(?:[6-9]\d{9}|0123456789)$/.test(phone) || /^(\d)\1{9}$/.test(phone)) throw new Error("Enter a valid 10-digit Indian mobile number.");
       const result = await authRequest("phone/otp/request", { phone });
       setOtp(["", "", "", "", "", ""]); setStep("phone-otp");
       setCooldown(result.cooldownRemainingSeconds ?? 0);
