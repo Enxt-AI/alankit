@@ -20,14 +20,14 @@
   },
   "dependencies": {
     "@47ng/cloak": "^1.2.0",
+    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@prisma/client-runtime-utils": "7.10.1",
     "@repo/typescript-config": "workspace:*",
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",
     "prisma": "^7.10.1",
-    "prisma-field-encryption": "^1.6.0",
-    "xlsx": "^0.18.5",
-    "@prisma/adapter-pg": "^7.10.1"
+    "xlsx": "^0.18.5"
   },
   "keywords": [],
   "author": "",

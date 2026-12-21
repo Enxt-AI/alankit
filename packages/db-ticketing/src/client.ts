@@ -7,8 +7,14 @@ type ClientOptions = Omit<Prisma.PrismaClientOptions, 'adapter'> & {
 
 export class PrismaClient extends GeneratedPrismaClient {
   constructor(options: ClientOptions = {}) {
-    const { connectionString = process.env.DATABASE_URL, ...rest } = options;
-    if (!connectionString) throw new Error('DATABASE_URL is required');
+    const {
+      connectionString = process.env.TICKETING_DATABASE_URL ||
+        process.env.DATABASE_URL,
+      ...rest
+    } = options;
+    if (!connectionString) {
+      throw new Error('TICKETING_DATABASE_URL or DATABASE_URL is required');
+    }
     super({
       ...rest,
       adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: 5000 }),

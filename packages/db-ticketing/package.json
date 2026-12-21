@@ -13,11 +13,12 @@
     "generate": "prisma generate"
   },
   "dependencies": {
-    "@prisma/client": "^7.10.1",
-    "@repo/typescript-config": "workspace:*",
-    "prisma": "^7.10.1",
     "@prisma/adapter-pg": "^7.10.1",
-    "dotenv": "^18.0.10"
+    "@prisma/client": "^7.10.1",
+    "@prisma/client-runtime-utils": "7.10.1",
+    "@repo/typescript-config": "workspace:*",
+    "dotenv": "^18.0.10",
+    "prisma": "^7.10.1"
   },
   "keywords": [],
   "author": "",

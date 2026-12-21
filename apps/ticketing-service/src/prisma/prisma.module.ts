@@ -1,9 +1,22 @@
 import { Module, Global } from '@nestjs/common';
+import { dirname, join } from 'path';
 import { PrismaService } from './prisma.service';
 import { AdminPrismaService } from './admin-prisma.service';
-import { fieldEncryptionExtension } from 'prisma-field-encryption';
-import { Prisma as TicketingPrisma } from 'db-ticketing';
-import { Prisma as MainPrisma, jsonEncryptionExtension } from 'db-unlistedstock';
+import { fieldEncryptionExtension } from 'prisma-field-encryption-prisma7';
+import { jsonEncryptionExtension } from 'db-unlistedstock';
+
+const ticketingSchemaPath = join(
+  dirname(require.resolve('db-ticketing')),
+  '..',
+  'prisma',
+  'schema.prisma',
+);
+const unlistedStockSchemaPath = join(
+  dirname(require.resolve('db-unlistedstock')),
+  '..',
+  'prisma',
+  'schema.prisma',
+);
 
 /* The Global decorator makes the PrismaModule available to be injected
  across the entire application without needing to import it in every module. */
@@ -17,7 +30,7 @@ import { Prisma as MainPrisma, jsonEncryptionExtension } from 'db-unlistedstock'
         const extended = client.$extends(
           fieldEncryptionExtension({
             encryptionKey: process.env.PRISMA_FIELD_ENCRYPTION_KEY,
-            dmmf: TicketingPrisma.dmmf,
+            schemaPath: ticketingSchemaPath,
           }),
         );
         
@@ -38,7 +51,7 @@ import { Prisma as MainPrisma, jsonEncryptionExtension } from 'db-unlistedstock'
           .$extends(
             fieldEncryptionExtension({
               encryptionKey: process.env.PRISMA_FIELD_ENCRYPTION_KEY,
-              dmmf: MainPrisma.dmmf,
+              schemaPath: unlistedStockSchemaPath,
             }),
           )
           .$extends(jsonEncryptionExtension());

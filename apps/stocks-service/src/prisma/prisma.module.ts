@@ -1,8 +1,16 @@
 import { Module, Global } from '@nestjs/common';
+import { dirname, join } from 'path';
 import { PrismaService } from './prisma.service';
 import { AdminContextService } from '../common/admin-context.service';
-import { fieldEncryptionExtension } from 'prisma-field-encryption';
-import { Prisma, jsonEncryptionExtension } from 'db-unlistedstock';
+import { fieldEncryptionExtension } from 'prisma-field-encryption-prisma7';
+import { jsonEncryptionExtension } from 'db-unlistedstock';
+
+const unlistedStockSchemaPath = join(
+  dirname(require.resolve('db-unlistedstock')),
+  '..',
+  'prisma',
+  'schema.prisma',
+);
 
 /**
  * Global module that provides Prisma database access and admin context to all modules
@@ -19,7 +27,7 @@ import { Prisma, jsonEncryptionExtension } from 'db-unlistedstock';
           .$extends(
             fieldEncryptionExtension({
               encryptionKey: process.env.PRISMA_FIELD_ENCRYPTION_KEY,
-              dmmf: Prisma.dmmf,
+              schemaPath: unlistedStockSchemaPath,
             }),
           )
           .$extends(jsonEncryptionExtension());
