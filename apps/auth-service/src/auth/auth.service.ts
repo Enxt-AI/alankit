@@ -173,8 +173,14 @@ export class AuthService {
       let otp = this.generateOTP();
       let isPlayStoreTestAccount = false;
 
-      // Reserved Play Store review number; still requires a Redis OTP request and verification.
-      if (mobile === '0123456789') {
+      /**
+       * Local-dev test account: fixed OTP, no SMS sent.
+       * Gated behind non-production so SMS/OTP credits are never consumed outside local dev.
+       *   Phone: 0123456789
+       *   OTP:   123456
+       */
+      const isLocalDev = process.env.NODE_ENV !== 'production';
+      if (isLocalDev && mobile === '0123456789') {
         otp = '123456';
         isPlayStoreTestAccount = true;
       }
@@ -1632,8 +1638,14 @@ export class AuthService {
       let otp = this.generateOTP();
       let isPlayStoreTestAccount = false;
 
-      // Reserved Play Store review number; still requires a Redis OTP request and verification.
-      if (phone === '0123456789') {
+      /**
+       * Local-dev test account: fixed OTP, no SMS sent.
+       * Gated behind non-production so SMS/OTP credits are never consumed outside local dev.
+       *   Phone: 0123456789
+       *   OTP:   123456
+       */
+      const isLocalDev = process.env.NODE_ENV !== 'production';
+      if (isLocalDev && phone === '0123456789') {
         otp = '123456';
         isPlayStoreTestAccount = true;
       }
