@@ -20,25 +20,17 @@ Monorepo with NestJS backend services and Next.js frontends.
 
 - Node.js >= 18
 - pnpm 9 (`npm i -g pnpm@9`)
-- Redis (local or remote)
-- PostgreSQL (Neon or local)
-- MinIO (optional, for storage-service)
+- Docker (for local Postgres, Redis, MinIO)
 
 ## Environment Setup
 
-Each backend service already has a `.env` file with local defaults. Update database/Redis/secret values as needed:
+No env files are committed. Checked-in examples (`apps/*/.env.example`) hold local-dev defaults pointing at the Dockerised Postgres (`127.0.0.1:5432`) and Redis (`127.0.0.1:6379`), plus dev-only encryption keys. Copy them with:
 
-- `apps/auth-service/.env`
-- `apps/payments-service/.env`
-- `apps/stocks-service/.env`
-- `apps/storage-service/.env`
-- `apps/ticketing-service/.env`
+```bash
+pnpm setup:env
+```
 
-Frontends have `.env.local` files for direct backend calls:
-
-- `apps/panels/.env.local`
-- `apps/alankit/.env.local`
-- `apps/rm-distributors/.env.local`
+Existing `.env` files are left untouched. `.env.staging` is the only file that references remote Neon/Upstash.
 
 ## Install
 
@@ -46,15 +38,28 @@ Frontends have `.env.local` files for direct backend calls:
 pnpm install
 ```
 
+## Quick Start
+
+```bash
+pnpm docker:dev   # postgres, redis, minio, redis-insight, nginx gateway (:8080)
+pnpm setup:env    # create apps/*/.env from apps/*/.env.example
+pnpm db:setup     # push both Prisma schemas into local Postgres + seed dev data
+pnpm dev          # start all frontends and backend services
+```
+
+`pnpm db:setup` seeds one admin for the panels app and five sample stocks:
+
+- Email: `admin@local.test`
+- Password: `LocalDev123!`
+
 ## Run Backend Services
 
-In separate terminals:
+All at once with `pnpm dev`, or in separate terminals:
 
 ```bash
 cd apps/auth-service && pnpm run start:dev
 cd apps/payments-service && pnpm run start:dev
 cd apps/stocks-service && pnpm run start:dev
-cd apps/storage-service && pnpm run start:dev
 cd apps/ticketing-service && pnpm run start:dev
 ```
 
@@ -66,19 +71,15 @@ cd apps/panels && pnpm run dev
 cd apps/rm-distributors && pnpm run dev
 ```
 
-## Optional: Redis/MinIO via Docker
+## Local Infrastructure
 
-```bash
-docker compose up -d redis minio
-```
+`docker compose -f docker-compose.dev.yml up -d` (or `pnpm docker:dev`) starts everything local:
 
-## Optional: Nginx Gateway
-
-Nginx is optional for local dev because frontends call backend services directly. To use it:
-
-```bash
-nginx -c $(pwd)/nginx.conf
-```
+- Postgres `:5432` (`alankit` and `ticketing` databases)
+- Redis `:6379`
+- MinIO `:9000` / console `:9001`
+- RedisInsight `http://localhost:5540`
+- Nginx gateway `http://localhost:8080`
 
 ## Notes
 
