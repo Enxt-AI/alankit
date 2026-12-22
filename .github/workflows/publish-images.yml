@@ -60,7 +60,8 @@ jobs:
           - name: web
             image: alankit-web
             context: ./apps/alankit
-            file: Dockerfile
+            # `file` is resolved from the workspace root, not from `context`.
+            file: ./apps/alankit/Dockerfile
 
     steps:
       - name: Checkout
