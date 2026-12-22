@@ -1970,7 +1970,18 @@ export class AuthService {
           );
         } else {
           // Send email via centralized EmailService
-          await this.emailService.sendOtpEmail(normalizedEmail, otp);
+          const emailResult = await this.emailService.sendOtpEmail(
+            normalizedEmail,
+            otp,
+          );
+          if (!emailResult.success) {
+            this.logger.error(
+              `[OTP Request] Failed to send OTP email to ${normalizedEmail}: ${emailResult.message}`,
+            );
+            // Drop the stored OTP so a failed send does not leave a usable code behind.
+            await this.redis.deleteOTP(normalizedEmail);
+            throw new Error(emailResult.message || 'OTP email send failed');
+          }
         }
         this.logger.log(
           `[OTP Request] Email OTP requested for ${normalizedEmail}`,
@@ -2314,7 +2325,18 @@ export class AuthService {
 
       try {
         // Send email via centralized EmailService
-        await this.emailService.sendOtpEmail(normalizedEmail, otp);
+        const emailResult = await this.emailService.sendOtpEmail(
+          normalizedEmail,
+          otp,
+        );
+        if (!emailResult.success) {
+          this.logger.error(
+            `[OTP Request] Failed to send CMS OTP email to ${normalizedEmail}: ${emailResult.message}`,
+          );
+          // Drop the stored OTP so a failed send does not leave a usable code behind.
+          await this.redis.deleteKey(redisKey);
+          throw new Error(emailResult.message || 'OTP email send failed');
+        }
         this.logger.log(
           `[OTP Request] CMS OTP requested for ${normalizedEmail}`,
         );
@@ -3969,10 +3991,19 @@ export class AuthService {
 
     // Send email via EmailService
     try {
-      await this.emailService.sendOtpEmail(normalizedEmail, otp);
-      this.logger.log(
-        `[OTP Request] Panel Forgot Password OTP sent to ${normalizedEmail}`,
+      const emailResult = await this.emailService.sendOtpEmail(
+        normalizedEmail,
+        otp,
       );
+      if (!emailResult.success) {
+        this.logger.error(
+          `[AuthService] Failed to send Panel Forgot Password OTP email to ${normalizedEmail}: ${emailResult.message}`,
+        );
+      } else {
+        this.logger.log(
+          `[OTP Request] Panel Forgot Password OTP sent to ${normalizedEmail}`,
+        );
+      }
     } catch (err: any) {
       this.logger.error(
         `[AuthService] Failed to send OTP email: ${err.message}`,
