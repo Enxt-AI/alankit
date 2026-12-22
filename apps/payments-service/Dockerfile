@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 # Persistent pnpm store (BuildKit cache mount) shared by install and deploy across builds
 ENV npm_config_store_dir=/pnpm/store
-RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm install -g pnpm@9.0.0
+RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm install -g pnpm@12.30.1
 
 COPY packages/db-unlistedstock/package.json packages/db-unlistedstock/
 COPY packages/cookie-crypto/package.json packages/cookie-crypto/
@@ -30,7 +30,10 @@ COPY packages/logger/ packages/logger/
 COPY packages/typescript-config/ packages/typescript-config/
 COPY apps/payments-service/ apps/payments-service/
 
-ARG DATABASE_URL
+# Build argument for Prisma client generation (required at build time).
+# prisma generate does not connect to the database, so a dummy local URL is fine here.
+# The real DATABASE_URL is injected at runtime via env_file / Actions secret.
+ARG DATABASE_URL=postgresql://build:build@localhost:5432/build?schema=public
 ENV DATABASE_URL=$DATABASE_URL
 
 RUN cd packages/db-unlistedstock && pnpm run generate
@@ -43,7 +46,10 @@ RUN cd packages/logger && pnpm run build
 RUN cd apps/payments-service && pnpm run build
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm deploy --filter=payments-service --prod /app/deploy
 RUN test -f /app/deploy/dist/main.js
-RUN cp -r /app/packages/db-unlistedstock/generated /app/deploy/node_modules/.pnpm/db-unlistedstock@file+packages+db-unlistedstock*/node_modules/db-unlistedstock/
+# Copy generated Prisma client to the deployed package (pnpm deploy doesn't include it).
+# pnpm 12 virtual-store layout: db-unlistedstock@file++++app+packages+db-unlistedstock
+# dist/index.js requires ../generated/prisma, so copy generated/ into the package dir.
+RUN cp -r /app/packages/db-unlistedstock/generated /app/deploy/node_modules/.pnpm/db-unlistedstock@file++++app+packages+db-unlistedstock/node_modules/db-unlistedstock/generated
 
 # Production stage
 FROM node:22-alpine AS production

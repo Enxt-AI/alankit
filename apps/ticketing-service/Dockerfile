@@ -14,10 +14,10 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 
 # Install pnpm globally to manage workspace dependencies
-# Using specific version 9.0.0 for reproducibility
+# Using pnpm 12.x matching the repo's packageManager (pnpm@12.30.1)
 # Persistent pnpm store (BuildKit cache mount) shared by install and deploy across builds
 ENV npm_config_store_dir=/pnpm/store
-RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm install -g pnpm@9.0.0
+RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm install -g pnpm@12.30.1
 
 # Copy only the package manifests required for ticketing-service build context
 # This minimizes the build context size and improves build performance
@@ -49,9 +49,11 @@ COPY packages/logger/ packages/logger/
 COPY apps/ticketing-service/ apps/ticketing-service/
 COPY packages/typescript-config/ packages/typescript-config/
 
-# Build arguments for Prisma client generation (required at build time)
-ARG DATABASE_URL
-ARG TICKETING_DATABASE_URL
+# Build arguments for Prisma client generation (required at build time).
+# prisma generate does not connect to the databases, so dummy local URLs are fine here.
+# The real DATABASE_URL / TICKETING_DATABASE_URL are injected at runtime via env_file / Actions secret.
+ARG DATABASE_URL=postgresql://build:build@localhost:5432/build?schema=public
+ARG TICKETING_DATABASE_URL=postgresql://build:build@localhost:5432/build
 ENV DATABASE_URL=$DATABASE_URL
 ENV TICKETING_DATABASE_URL=$TICKETING_DATABASE_URL
 
@@ -94,9 +96,13 @@ RUN cd apps/ticketing-service && pnpm run build
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm deploy --filter=ticketing-service --prod /app/deploy
 
 # Copy generated Prisma clients to the deployed packages
-# pnpm deploy doesn't include generated files, so we copy them manually
-RUN cp -r /app/packages/db-unlistedstock/generated /app/deploy/node_modules/.pnpm/db-unlistedstock@file+packages+db-unlistedstock*/node_modules/db-unlistedstock/
-RUN cp -r /app/packages/db-ticketing/generated /app/deploy/node_modules/.pnpm/db-ticketing@file+packages+db-ticketing*/node_modules/db-ticketing/
+# pnpm deploy doesn't include generated files, so we copy them manually.
+# pnpm 12 virtual-store layout:
+#   db-unlistedstock@file++++app+packages+db-unlistedstock
+#   db-ticketing@file++++app+packages+db-ticketing
+# dist/index.js requires ../generated/prisma, so copy generated/ into each package dir.
+RUN cp -r /app/packages/db-unlistedstock/generated /app/deploy/node_modules/.pnpm/db-unlistedstock@file++++app+packages+db-unlistedstock/node_modules/db-unlistedstock/generated
+RUN cp -r /app/packages/db-ticketing/generated /app/deploy/node_modules/.pnpm/db-ticketing@file++++app+packages+db-ticketing/node_modules/db-ticketing/generated
 
 # Production stage: Creates minimal runtime image
 FROM node:22-alpine AS production

@@ -14,10 +14,10 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 
 # Install pnpm globally to manage workspace dependencies
-# Using specific version 9.0.0 for reproducibility
+# Using pnpm 12.x matching the repo's packageManager (pnpm@12.30.1)
 # Persistent pnpm store (BuildKit cache mount) shared by install and deploy across builds
 ENV npm_config_store_dir=/pnpm/store
-RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm install -g pnpm@9.0.0
+RUN --mount=type=cache,id=npm-cache,target=/root/.npm npm install -g pnpm@12.30.1
 
 # Copy only the package manifests required for auth-service build context
 # This minimizes the build context size and improves build performance
@@ -43,8 +43,10 @@ COPY packages/logger/ packages/logger/
 COPY apps/auth-service/ apps/auth-service/
 COPY packages/typescript-config/ packages/typescript-config/
 
-# Build argument for Prisma client generation (required at build time)
-ARG DATABASE_URL
+# Build argument for Prisma client generation (required at build time).
+# prisma generate does not connect to the database, so a dummy local URL is fine here.
+# The real DATABASE_URL is injected at runtime via env_file / Actions secret.
+ARG DATABASE_URL=postgresql://build:build@localhost:5432/build?schema=public
 ENV DATABASE_URL=$DATABASE_URL
 
 # Generate Prisma client for db-unlistedstock package
@@ -80,8 +82,10 @@ RUN cd apps/auth-service && pnpm run build
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm deploy --filter=auth-service --prod /app/deploy
 
 # Copy generated Prisma client to the deployed package
-# pnpm deploy doesn't include generated files, so we copy them manually
-RUN cp -r /app/packages/db-unlistedstock/generated /app/deploy/node_modules/.pnpm/db-unlistedstock@file+packages+db-unlistedstock*/node_modules/db-unlistedstock/
+# pnpm deploy doesn't include generated files, so we copy them manually.
+# pnpm 12 virtual-store layout: db-unlistedstock@file++++app+packages+db-unlistedstock
+# dist/index.js requires ../generated/prisma, so copy generated/ into the package dir.
+RUN cp -r /app/packages/db-unlistedstock/generated /app/deploy/node_modules/.pnpm/db-unlistedstock@file++++app+packages+db-unlistedstock/node_modules/db-unlistedstock/generated
 
 # Production stage: Creates minimal runtime image
 FROM node:22-alpine AS production

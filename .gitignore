@@ -78,7 +78,7 @@ unlisted_backup.dump
 /tmp
 
 .env.example
-
+.env.staging.example
 # OpenCode / agent config
 agent.md
 opencode.json
@@ -96,7 +96,9 @@ CLAUDE.md
 .cursorrules
 .qoder
 .kiro
-.github
+# Keep GitHub Actions workflows tracked; everything else under .github stays ignored.
+.github/*
+!.github/workflows/
 .gemini
 .codebuddy
 .claude

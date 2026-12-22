@@ -87,3 +87,44 @@ cd apps/rm-distributors && pnpm run dev
 - Backend services expose APIs under `/api`.
 - CORS is configured for `localhost:3000`, `localhost:4000`, and `localhost:8000`.
 - `storage-service` is slated for removal later; MinIO is still used for file storage.
+
+## Deploying images to the whitelisted server (GHCR)
+
+Images are built and pushed to GitHub Container Registry by
+`.github/workflows/publish-images.yml` on pushes to `main` (or manually via
+**Actions → Publish GHCR images → Run workflow**).
+
+Published images (private by default):
+
+- `ghcr.io/enxt-ai/alankit-auth-service`
+- `ghcr.io/enxt-ai/alankit-stocks-service` (also used by `esign-worker`)
+- `ghcr.io/enxt-ai/alankit-ticketing-service`
+- `ghcr.io/enxt-ai/alankit-payments-service`
+- `ghcr.io/enxt-ai/alankit-web`
+
+On the server:
+
+```bash
+# 1. Authenticate to GHCR (PAT with read:packages; skip if packages are public)
+echo "$GHCR_PAT" | docker login ghcr.io -u <github-user> --password-stdin
+
+# 2. Create the runtime env file from the template and fill in real values
+cp .env.staging.example .env.staging
+
+# 3. Pull and start (IMAGE_TAG defaults to `staging`; pin a sha-<sha> for reproducibility)
+docker compose -f docker-compose.staging.yml pull
+docker compose -f docker-compose.staging.yml up -d
+```
+
+`docker-compose.staging.yml` no longer builds locally — it only pulls the
+published images. Run it with `--env-file .env.staging` if you want compose to
+interpolate the port/flag variables in the file:
+
+```bash
+docker compose --env-file .env.staging -f docker-compose.staging.yml up -d
+```
+
+Email note: `NODE_ENV=production` disables the local-dev test-address bypass, so
+all addresses hit Netcore. If Netcore rejects a send, the OTP endpoint now
+returns an error instead of a false success, and the provider response is logged
+by the auth-service container.

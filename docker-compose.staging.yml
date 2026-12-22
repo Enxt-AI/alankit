@@ -1,12 +1,21 @@
-# Environment variables loaded from .env.staging file (copy from .env.staging.example)
-# See docs/ENVIRONMENT_SETUP.md for detailed setup instructions
+# Deployment compose for the whitelisted server.
+# Pulls prebuilt images from GitHub Container Registry (GHCR) instead of building locally.
+# Images are built and pushed by .github/workflows/publish-images.yml.
+#
+# Usage on the server:
+#   echo <PAT-with-read:packages> | docker login ghcr.io -u <github-user> --password-stdin
+#   docker compose -f docker-compose.staging.yml pull
+#   docker compose -f docker-compose.staging.yml up -d
+#
+# IMAGE_TAG defaults to `staging`. Pin to a `sha-<sha>` tag for reproducible deploys:
+#   IMAGE_TAG=sha-abc1234 docker compose -f docker-compose.staging.yml up -d
 
 services:
   nginx:
     image: fabiocicerchia/nginx-lua:1.25.3-alpine
     container_name: nginx-staging
     extra_hosts:
-      - "host-gateway:host-gateway"   
+      - "host-gateway:host-gateway"
     ports:
       - "80:80"
       - "443:443"
@@ -41,13 +50,8 @@ services:
         max-file: 3
 
   auth-service:
-    build:
-      context: .
-      dockerfile: apps/auth-service/Dockerfile
-      network: host
-      args:
-        DATABASE_URL: ${DATABASE_URL}
-    image: auth-service:staging
+    image: ${IMAGE_NAMESPACE:-ghcr.io/enxt-ai}/alankit-auth-service:${IMAGE_TAG:-staging}
+    pull_policy: always
     container_name: auth-staging
     env_file:
       - .env.staging
@@ -72,13 +76,8 @@ services:
         max-file: 3
 
   stocks-service:
-    build:
-      context: .
-      dockerfile: apps/stocks-service/Dockerfile
-      network: host
-      args:
-        DATABASE_URL: ${DATABASE_URL}
-    image: stocks-service:staging
+    image: ${IMAGE_NAMESPACE:-ghcr.io/enxt-ai}/alankit-stocks-service:${IMAGE_TAG:-staging}
+    pull_policy: always
     container_name: stocks-staging
     env_file:
       - .env.staging
@@ -101,13 +100,8 @@ services:
         max-file: 3
 
   esign-worker:
-    build:
-      context: .
-      dockerfile: apps/stocks-service/Dockerfile
-      network: host
-      args:
-        DATABASE_URL: ${DATABASE_URL}
-    image: esign-worker:staging
+    image: ${IMAGE_NAMESPACE:-ghcr.io/enxt-ai}/alankit-stocks-service:${IMAGE_TAG:-staging}
+    pull_policy: always
     command: ["node", "dist/esign-worker.js"]
     env_file:
       - .env.staging
@@ -126,14 +120,8 @@ services:
         max-file: 3
 
   ticketing-service:
-    build:
-      context: .
-      dockerfile: apps/ticketing-service/Dockerfile
-      network: host
-      args:
-        DATABASE_URL: ${DATABASE_URL}
-        TICKETING_DATABASE_URL: ${TICKETING_DATABASE_URL}
-    image: ticketing-service:staging
+    image: ${IMAGE_NAMESPACE:-ghcr.io/enxt-ai}/alankit-ticketing-service:${IMAGE_TAG:-staging}
+    pull_policy: always
     container_name: ticketing-staging
     env_file:
       - .env.staging
@@ -158,13 +146,8 @@ services:
         max-file: 3
 
   payments-service:
-    build:
-      context: .
-      dockerfile: apps/payments-service/Dockerfile
-      network: host
-      args:
-        DATABASE_URL: ${DATABASE_URL}
-    image: payments-service:staging
+    image: ${IMAGE_NAMESPACE:-ghcr.io/enxt-ai}/alankit-payments-service:${IMAGE_TAG:-staging}
+    pull_policy: always
     container_name: payments-staging
     env_file:
       - .env.staging
@@ -186,13 +169,10 @@ services:
       options:
         max-size: 10m
         max-file: 3
+
   alankit:
-    build:
-      context: ./apps/alankit
-      dockerfile: Dockerfile
-      args:
-        BACKEND_ORIGIN: ${BACKEND_ORIGIN}
-    image: alankit:staging
+    image: ${IMAGE_NAMESPACE:-ghcr.io/enxt-ai}/alankit-web:${IMAGE_TAG:-staging}
+    pull_policy: always
     container_name: alankit-staging
     env_file:
       - .env.staging
