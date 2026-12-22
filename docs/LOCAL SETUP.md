@@ -8,3 +8,7 @@ Test credentials (local development only, no SMS/email credits)
 Channel	Phone / Email	OTP
 Phone	0123456789	        123456
 Email	test@example.com	123456
+
+On the server:
+docker compose --env-file .env.staging -f docker-compose.staging.yml pull
+docker compose --env-file .env.staging -f docker-compose.staging.yml up --build -d
