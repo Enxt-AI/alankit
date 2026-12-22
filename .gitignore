@@ -78,7 +78,7 @@ unlisted_backup.dump
 /tmp
 
 .env.example
-.env.staging.example
+# .env.staging.example is tracked (template only, no secrets) — keep it in the repo.
 # OpenCode / agent config
 agent.md
 opencode.json

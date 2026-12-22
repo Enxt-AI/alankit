@@ -170,6 +170,36 @@ services:
         max-size: 10m
         max-file: 3
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis-staging
+    # Self-hosted Redis for staging: OTPs, rate limits, session cache and BullMQ
+    # queues. Not published on the host; reachable only on staging-network.
+    # noeviction is required so BullMQ locks/counters are never silently evicted.
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD" --maxmemory-policy noeviction
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.staging}
+    volumes:
+      - redis-staging-data:/data
+    restart: unless-stopped
+    networks:
+      - staging-network
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: 3
+
   alankit:
     image: ${IMAGE_NAMESPACE:-ghcr.io/enxt-ai}/alankit-web:${IMAGE_TAG:-staging}
     pull_policy: always
@@ -200,3 +230,7 @@ networks:
   staging-network:
     external: true
     name: alankit-staging
+
+volumes:
+  # AOF + RDB data for the staging Redis service (OTPs, rate limits, queues).
+  redis-staging-data:

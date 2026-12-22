@@ -108,13 +108,34 @@ On the server:
 # 1. Authenticate to GHCR (PAT with read:packages; skip if packages are public)
 echo "$GHCR_PAT" | docker login ghcr.io -u <github-user> --password-stdin
 
-# 2. Create the runtime env file from the template and fill in real values
-cp .env.staging.example .env.staging
+# 2. Ensure the external network exists (docker-compose.staging.yml expects it)
+docker network inspect alankit-staging >/dev/null 2>&1 || docker network create alankit-staging
 
-# 3. Pull and start (IMAGE_TAG defaults to `staging`; pin a sha-<sha> for reproducibility)
-docker compose -f docker-compose.staging.yml pull
-docker compose -f docker-compose.staging.yml up -d
+# 3. Create the runtime env file from the template and fill in real values
+cp .env.staging.example .env.staging
+chmod 600 .env.staging
+
+# 4. Pull and start (IMAGE_TAG defaults to `staging`; pin a sha-<sha> for reproducibility)
+docker compose --env-file .env.staging -f docker-compose.staging.yml pull
+docker compose --env-file .env.staging -f docker-compose.staging.yml up -d
 ```
+
+Redis is part of the staging stack: the `redis` service in
+`docker-compose.staging.yml` runs `redis:7-alpine` with AOF persistence
+(`redis-staging-data` volume), password auth and `maxmemory-policy noeviction`
+(required for BullMQ locks), exposed only on `staging-network`. Generate a
+password and set both variables in `.env.staging`:
+
+```bash
+# REDIS_PASSWORD must match the password embedded in REDIS_URL
+REDIS_PASSWORD=<strong-random-value>
+REDIS_URL=redis://:<same-password>@redis:6379
+REDIS_TLS=false
+```
+
+Optional: set `COMPOSE_FILE=docker-compose.staging.yml` and
+`COMPOSE_ENV_FILES=.env.staging` to avoid repeating the flags on every
+`docker compose` command.
 
 `docker-compose.staging.yml` no longer builds locally — it only pulls the
 published images. Run it with `--env-file .env.staging` if you want compose to
