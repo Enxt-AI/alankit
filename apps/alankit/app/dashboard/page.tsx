@@ -23,6 +23,7 @@ import {
   Download,
 } from "lucide-react";
 import { stocksCatalog } from "@/lib/stocks-data";
+import { getProfile, initialsOf, type UserProfile } from "@/lib/auth";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -710,6 +711,15 @@ function DashboardView() {
   const viewParam = searchParams.get("view");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeNav, setActiveNav] = useState<string>("dashboard");
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getProfile()
+      .then((data) => { if (active) setProfile(data); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   // Keep the visible tab in sync with ?view=portfolio / ?view=orders from the nav
   useEffect(() => {
@@ -879,16 +889,18 @@ function DashboardView() {
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#1E2433] text-xs font-semibold text-white">
-                  JD
+                  {initialsOf(profile?.fullName)}
                 </div>
                 {!sidebarCollapsed && (
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-zinc-900">
-                      John Doe
+                      {profile?.fullName || "Account"}
                     </p>
-                    <p className="truncate text-[11px] text-zinc-400">
-                      investor@example.com
-                    </p>
+                    {profile?.email && (
+                      <p className="truncate text-[11px] text-zinc-400">
+                        {profile.email}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

@@ -14,7 +14,22 @@ type AuthResponse = {
   cooldownRemainingSeconds?: number;
 };
 
-export async function authRequest(path: string, body?: Record<string, string>): Promise<AuthResponse> {
+export type UserProfile = {
+  id: string;
+  clientId: string | null;
+  fullName: string | null;
+  email: string;
+  phone: string;
+  kycStatus: string;
+  kycData: unknown;
+  dematStatus: string;
+  dematData: unknown;
+  bankStatus: string;
+  bankData: unknown;
+  kycDocuments: unknown;
+};
+
+export async function authRequest<T = AuthResponse>(path: string, body?: Record<string, string>): Promise<T> {
   let fingerprint: string;
   try {
     fingerprint = localStorage.getItem("device-fingerprint") || crypto.randomUUID();
@@ -42,7 +57,17 @@ export async function authRequest(path: string, body?: Record<string, string>): 
     throw new Error(typeof message === "string" ? message : "Unable to contact the login service. Please try again.");
   }
   if (!data) throw new Error("The login service returned an invalid response.");
-  return data;
+  return data as T;
+}
+
+export function getProfile(): Promise<UserProfile> {
+  return authRequest<UserProfile>("profile");
+}
+
+export function initialsOf(name?: string | null): string {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "U";
+  return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join("");
 }
 
 const SESSION_CACHE_MS = 60_000;
