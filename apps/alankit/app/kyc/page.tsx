@@ -74,7 +74,7 @@ export default function KycPage() {
     void check();
   }
 
-  return <><Header /><main className="mx-auto flex w-full max-w-md flex-col justify-center px-5 sm:px-6 py-4 min-h-[calc(100svh-56px)]">
+  return <><Header /><main className="mx-auto flex w-full max-w-md flex-col justify-center px-5 sm:px-6 py-4 min-h-[calc(100svh-56px)] md:min-h-[calc(100svh-64px)]">
     <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#2563EB]">Identity verification</p>
     <h1 className="mt-1.5 text-xl sm:text-2xl font-normal tracking-tight text-zinc-900">Complete your KYC</h1>
     <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-500">Enter your PAN to fetch your existing Alankit KYC. Verified KYC is required before buying stocks.</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { logout, useAuthSession } from "@/lib/auth";
@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LifeBuoy,
+  LoaderCircle,
   LogOut,
   User,
   X,
@@ -46,6 +47,12 @@ const accountNavItems: NavItem[] = [
   { label: "Orders", href: "/dashboard?view=orders", icon: ClipboardList, skipActive: true },
 ];
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+const signInButtonClass = `inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2563EB] font-medium text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`;
+const ghostIconButtonClass = `inline-flex shrink-0 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 ${focusRing}`;
+const logoClassName = "h-8 w-auto max-w-[168px] object-contain sm:h-9 lg:h-10";
+
 export function Header() {
   const isAuthenticated = useAuthSession();
   const pathname = usePathname();
@@ -54,6 +61,16 @@ export function Header() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
+  const profileButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const isItemActive = (item: NavItem) =>
+    !item.skipActive &&
+    (item.href === "/"
+      ? pathname === "/"
+      : pathname.startsWith(item.href));
 
   const visibleNavItems = navItems.filter(
     (item) =>
@@ -65,6 +82,7 @@ export function Header() {
     ...(isAuthenticated ? accountNavItems : []),
     ...visibleNavItems.filter((item) => item.href === "/support"),
   ];
+  const notificationsActive = pathname.startsWith("/notifications");
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -79,10 +97,44 @@ export function Header() {
     }
   }
 
-  // Close profile dropdown on route change
-  useEffect(() => {
-    setProfileMenuOpen(false);
-  }, [pathname]);
+  function closeMobileMenu(restoreFocus = false) {
+    setMobileMenuOpen(false);
+    if (restoreFocus) menuButtonRef.current?.focus({ preventScroll: true });
+  }
+
+  function handleProfileButtonKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    setProfileMenuOpen(true);
+    requestAnimationFrame(() => {
+      const items = profileMenuRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not([disabled])'
+      );
+      if (!items?.length) return;
+      (event.key === "ArrowDown" ? items[0] : items[items.length - 1]).focus();
+    });
+  }
+
+  function handleProfileMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const items = Array.from(
+      profileMenuRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not([disabled])'
+      ) ?? []
+    );
+    if (!items.length) return;
+    event.preventDefault();
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex = 0;
+    if (event.key === "ArrowDown") {
+      nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
+    } else if (event.key === "ArrowUp") {
+      nextIndex = currentIndex <= 0 ? items.length - 1 : currentIndex - 1;
+    } else if (event.key === "End") {
+      nextIndex = items.length - 1;
+    }
+    items[nextIndex].focus();
+  }
 
   // Close profile dropdown on outside click / Esc
   useEffect(() => {
@@ -96,7 +148,9 @@ export function Header() {
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setProfileMenuOpen(false);
+      if (event.key !== "Escape") return;
+      setProfileMenuOpen(false);
+      profileButtonRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -106,255 +160,328 @@ export function Header() {
     };
   }, [profileMenuOpen]);
 
-  // Lock body scroll + Esc to close
+  // Lock body scroll, focus the drawer, trap Tab, and close on Esc
   useEffect(() => {
-    if (mobileMenuOpen) {
-      const original = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setMobileMenuOpen(false);
-      };
-      window.addEventListener("keydown", onKeyDown);
-      return () => {
-        document.body.style.overflow = original;
-        window.removeEventListener("keydown", onKeyDown);
-      };
-    }
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus({ preventScroll: true });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = drawerRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])'
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [mobileMenuOpen]);
 
   return (
     <>
-    <header className="font-header sticky top-0 z-30 w-full border-b border-zinc-100 bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex h-[52px] sm:h-[56px] max-w-7xl items-center justify-between relative px-4 sm:px-6 lg:px-8">
-        {/* Left: Hamburger + Brand Logo */}
-        <div className="flex items-center gap-1.5">
-          {/* Mobile Menu Button - LEFT side, fries icon, no border */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="inline-flex size-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 md:hidden cursor-pointer"
-            aria-label="Open navigation menu"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="size-[18px]"
-              aria-hidden="true"
-            >
-              <line x1="4" y1="7" x2="20" y2="7" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <line x1="4" y1="17" x2="14" y2="17" />
-            </svg>
-          </button>
-          <Link href="/" className="flex items-center shrink-0" aria-label="UnlistedScripts home">
-            <Image
-              src="/logo-unlistedscripts.png"
-              alt="unlistedscripts"
-              width={192}
-              height={49}
-              className="h-[36px] w-auto max-w-[168px] object-contain"
-              priority
-            />
-          </Link>
-        </div>
-
-        {/* Center Navigation Links (Desktop) */}
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
-          {visibleNavItems.map((item) => {
-            const isActive =
-              !item.skipActive &&
-              (item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href));
-
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`text-[13px] transition-colors ${
-                  isActive
-                    ? "font-medium text-zinc-900"
-                    : "font-normal text-zinc-500 hover:text-zinc-900"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Account controls depend on the current session. */}
-        <div className="hidden md:flex items-center gap-2">
-          {isAuthenticated && <>
-          <Link
-            href="/notifications"
-            title="Notifications"
-            aria-label="Notifications"
-            className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
-          >
-            <Bell className="size-[17px]" strokeWidth={1.75} />
-          </Link>
-          <div className="relative" ref={profileMenuRef}>
+      <header className="font-header sticky top-0 z-30 w-full border-b border-zinc-200/70 bg-white/85 backdrop-blur-md">
+        <div className="relative mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 md:h-16 lg:px-10">
+          {/* Left: Hamburger + Brand Logo */}
+          <div className="flex items-center gap-1">
+            {/* Mobile Menu Button - LEFT side, open menu icon, no border */}
             <button
+              ref={menuButtonRef}
               type="button"
-              onClick={() => setProfileMenuOpen((open) => !open)}
-              aria-haspopup="menu"
-              aria-expanded={profileMenuOpen}
-              aria-label="Account menu"
-              className={`inline-flex size-8 items-center justify-center rounded-full border transition-colors cursor-pointer ${
-                profileMenuOpen
-                  ? "border-zinc-300 bg-zinc-100 text-zinc-900"
-                  : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
-              }`}
+              onClick={() => setMobileMenuOpen(true)}
+              className={`inline-flex size-10 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 md:hidden ${focusRing}`}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
-              <User className="size-[17px]" strokeWidth={1.75} />
-            </button>
-            {profileMenuOpen && (
-              <div
-                role="menu"
-                aria-label="Account"
-                className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-lg border border-zinc-200/80 bg-white py-1 shadow-lg shadow-zinc-950/5"
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-[18px]"
+                aria-hidden="true"
               >
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="14" y2="17" />
+              </svg>
+            </button>
+            <Link
+              href="/"
+              className={`flex shrink-0 items-center rounded-md ${focusRing}`}
+              aria-label="UnlistedScripts home"
+            >
+              <Image
+                src="/logo-unlistedscripts.png"
+                alt="unlistedscripts"
+                width={192}
+                height={49}
+                className={logoClassName}
+                priority
+              />
+            </Link>
+          </div>
+
+          {/* Center Navigation Links (Desktop) */}
+          <nav
+            aria-label="Primary"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 md:flex"
+          >
+            {visibleNavItems.map((item) => {
+              const isActive = isItemActive(item);
+
+              return (
                 <Link
-                  href="/dashboard"
-                  role="menuitem"
-                  className="flex h-8 items-center gap-2 px-3 text-[12.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+                  key={item.label}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`inline-flex h-9 items-center rounded-full px-3 text-sm transition-colors lg:px-3.5 ${focusRing} ${
+                    isActive
+                      ? "bg-zinc-100 font-medium text-zinc-900"
+                      : "font-normal text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                  }`}
                 >
-                  <LayoutDashboard className="size-3.5" strokeWidth={1.75} />
-                  <span>Dashboard</span>
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Account controls depend on the current session. */}
+          <div className="hidden items-center gap-1 md:flex">
+            {isAuthenticated && (
+              <>
+                <Link
+                  href="/notifications"
+                  title="Notifications"
+                  aria-label="Notifications"
+                  aria-current={notificationsActive ? "page" : undefined}
+                  className={`size-9 ${ghostIconButtonClass} ${
+                    notificationsActive ? "bg-zinc-100 text-zinc-900" : ""
+                  }`}
+                >
+                  <Bell className="size-[18px]" strokeWidth={1.75} />
+                </Link>
+                <div
+                  className="relative flex h-16 items-center"
+                  ref={profileMenuRef}
+                  onBlur={(event) => {
+                    if (
+                      event.relatedTarget &&
+                      !event.currentTarget.contains(event.relatedTarget as Node)
+                    ) {
+                      setProfileMenuOpen(false);
+                    }
+                  }}
+                >
+                  <button
+                    ref={profileButtonRef}
+                    type="button"
+                    onClick={() => setProfileMenuOpen((open) => !open)}
+                    onKeyDown={handleProfileButtonKeyDown}
+                    aria-haspopup="menu"
+                    aria-expanded={profileMenuOpen}
+                    aria-controls={profileMenuOpen ? "account-menu" : undefined}
+                    aria-label="Account menu"
+                    className={`size-9 ${ghostIconButtonClass} ${
+                      profileMenuOpen ? "bg-zinc-100 text-zinc-900" : ""
+                    }`}
+                  >
+                    <User className="size-[18px]" strokeWidth={1.75} />
+                  </button>
+                  {profileMenuOpen && (
+                    <div
+                      id="account-menu"
+                      role="menu"
+                      aria-label="Account"
+                      onKeyDown={handleProfileMenuKeyDown}
+                      className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border border-zinc-200/80 bg-white p-1.5 shadow-lg shadow-zinc-950/[0.06]"
+                    >
+                      <Link
+                        href="/dashboard"
+                        role="menuitem"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus:bg-zinc-100 focus:text-zinc-900"
+                      >
+                        <LayoutDashboard className="size-4 shrink-0" strokeWidth={1.75} />
+                        <span>Dashboard</span>
+                      </Link>
+                      <Link
+                        href="/profile"
+                        role="menuitem"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-zinc-700 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus:bg-zinc-100 focus:text-zinc-900"
+                      >
+                        <User className="size-4 shrink-0" strokeWidth={1.75} />
+                        <span>Profile</span>
+                      </Link>
+                      <div className="my-1.5 h-px bg-zinc-100" role="separator" />
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={loggingOut}
+                        aria-busy={loggingOut}
+                        onClick={() => void handleLogout()}
+                        className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm text-zinc-700 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus:bg-zinc-100 focus:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {loggingOut ? (
+                          <LoaderCircle
+                            className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                            strokeWidth={1.75}
+                          />
+                        ) : (
+                          <LogOut className="size-4 shrink-0" strokeWidth={1.75} />
+                        )}
+                        <span>{loggingOut ? "Signing out…" : "Logout"}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {!isAuthenticated && pathname !== "/login" && (
+              <Link
+                href="/login"
+                className={`h-9 px-4 text-[13px] ${signInButtonClass}`}
+              >
+                <span>Sign In</span>
+                <ArrowUpRight className="size-3.5" strokeWidth={2} />
+              </Link>
+            )}
+          </div>
+
+          {/* Mobile right actions - visible on phone */}
+          <div className="flex items-center gap-1 md:hidden">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/notifications"
+                  aria-label="Notifications"
+                  aria-current={notificationsActive ? "page" : undefined}
+                  className={`size-10 ${ghostIconButtonClass} ${
+                    notificationsActive ? "bg-zinc-100 text-zinc-900" : ""
+                  }`}
+                >
+                  <Bell className="size-[18px]" strokeWidth={1.75} />
                 </Link>
                 <Link
                   href="/profile"
-                  role="menuitem"
-                  className="flex h-8 items-center gap-2 px-3 text-[12.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
+                  aria-label="Profile"
+                  aria-current={pathname.startsWith("/profile") ? "page" : undefined}
+                  className={`size-10 ${ghostIconButtonClass} ${
+                    pathname.startsWith("/profile") ? "bg-zinc-100 text-zinc-900" : ""
+                  }`}
                 >
-                  <User className="size-3.5" strokeWidth={1.75} />
-                  <span>Profile</span>
+                  <User className="size-[18px]" strokeWidth={1.75} />
                 </Link>
-                <div className="mx-3 my-1.5 border-t border-zinc-100" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={loggingOut}
-                  onClick={() => void handleLogout()}
-                  className="flex h-8 w-full items-center gap-2 px-3 text-left text-[12.5px] font-normal text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50 cursor-pointer"
-                >
-                  <LogOut className="size-3.5" strokeWidth={1.75} />
-                  <span>{loggingOut ? "Signing out…" : "Logout"}</span>
-                </button>
-              </div>
-            )}
+              </>
+            ) : pathname !== "/login" ? (
+              <Link
+                href="/login"
+                className={`h-9 px-3.5 text-[13px] ${signInButtonClass}`}
+              >
+                <span>Sign In</span>
+                <ArrowUpRight className="size-3.5" strokeWidth={2} />
+              </Link>
+            ) : null}
           </div>
-          </>}
-
-          {!isAuthenticated && <Link href="/login" className="inline-flex h-7 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50">
-            <span>Sign In</span>
-            <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
-          </Link>}
         </div>
-
-        {/* Mobile right actions - visible on phone */}
-        <div className="flex items-center gap-1.5 md:hidden">
-          {isAuthenticated ? (
-            <>
-              <Link
-                href="/notifications"
-                aria-label="Notifications"
-                className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100"
-              >
-                <Bell className="size-[18px]" strokeWidth={1.75} />
-              </Link>
-              <Link
-                href="/profile"
-                aria-label="Profile"
-                className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100"
-              >
-                <User className="size-[18px]" strokeWidth={1.75} />
-              </Link>
-            </>
-          ) : pathname !== "/login" ? (
-            <Link
-              href="/login"
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
-            >
-              <span>Sign In</span>
-              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
-            </Link>
-          ) : null}
-        </div>
-
-        </div>
-
       </header>
 
       {/* Mobile Sidebar with Icons - Drawer - outside header so fixed positioning isn't trapped by backdrop-blur */}
       {/* Backdrop */}
       <div
-        aria-hidden={!mobileMenuOpen}
-        onClick={() => setMobileMenuOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] transition-opacity duration-300 md:hidden ${
-          mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        aria-hidden="true"
+        onClick={() => closeMobileMenu(true)}
+        className={`fixed inset-0 z-40 bg-zinc-950/35 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none md:hidden ${
+          mobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
       {/* Drawer Panel */}
       <div
+        ref={drawerRef}
+        id="mobile-navigation"
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
-        className={`font-header fixed inset-y-0 left-0 z-50 flex w-[84%] max-w-[320px] flex-col bg-white text-[13px] shadow-xl transition-transform duration-300 ease-out md:hidden ${
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+        className={`font-header fixed inset-y-0 left-0 z-50 flex w-[86%] max-w-[320px] flex-col rounded-r-2xl bg-white text-sm text-zinc-900 shadow-xl shadow-zinc-950/10 transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Drawer Header */}
-        <div className="flex h-[52px] items-center justify-between border-b border-zinc-100 px-4">
-          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="shrink-0" aria-label="UnlistedScripts home">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-100 pl-4 pr-3">
+          <Link
+            href="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`flex shrink-0 items-center rounded-md ${focusRing}`}
+            aria-label="UnlistedScripts home"
+          >
             <Image
               src="/logo-unlistedscripts.png"
               alt="unlistedscripts"
               width={192}
               height={49}
-              className="h-[34px] w-auto max-w-[160px] object-contain"
+              className={logoClassName}
             />
           </Link>
           <button
+            ref={closeButtonRef}
             type="button"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => closeMobileMenu(true)}
             aria-label="Close navigation menu"
-            className="inline-flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
+            className={`size-10 ${ghostIconButtonClass}`}
           >
             <X className="size-[18px]" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Nav Links with Icons */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Mobile primary" className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-1">
             {drawerNavItems.map((item) => {
-              const isActive =
-                !item.skipActive &&
-                (item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href));
+              const isActive = isItemActive(item);
               const Icon = item.icon;
               return (
                 <li key={item.label}>
                   <Link
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition-colors ${
+                    aria-current={isActive ? "page" : undefined}
+                    className={`group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${focusRing} ${
                       isActive
                         ? "bg-zinc-100 font-medium text-zinc-900"
                         : "font-normal text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
                     }`}
                   >
                     <span
-                      className={`flex size-8 items-center justify-center rounded-full border ${
-                        isActive ? "border-zinc-200 bg-white text-zinc-900" : "border-transparent bg-zinc-100 text-zinc-500"
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        isActive
+                          ? "bg-white text-zinc-900 shadow-2xs ring-1 ring-zinc-200/70"
+                          : "bg-zinc-50 text-zinc-500 group-hover:bg-zinc-100 group-hover:text-zinc-700"
                       }`}
                     >
                       <Icon className="size-4" strokeWidth={1.75} />
