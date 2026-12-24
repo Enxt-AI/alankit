@@ -262,7 +262,7 @@ function StockPreviewSnapshot({
 
 type StockPreviewProps = StockSnapshotProps & {
   triggerClassName?: string;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 export function StockPreview({
