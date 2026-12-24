@@ -119,6 +119,17 @@ export default function LoginPage() {
     }
   }
 
+  // Reliably submit on Enter instead of relying on browser implicit submission,
+  // which does not fire reliably in every browser (e.g. Helium on macOS).
+  function handleFormKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement)) return;
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    const submitter = event.currentTarget.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitter?.disabled) return;
+    event.preventDefault();
+    event.currentTarget.requestSubmit();
+  }
+
   function handleOtpPaste(event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
     const digits = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
@@ -208,7 +219,7 @@ export default function LoginPage() {
                 )}
 
                 {step === "phone" && (
-                  <form onSubmit={submitPhone} className="space-y-5">
+                  <form onSubmit={submitPhone} onKeyDown={handleFormKeyDown} className="space-y-5">
                     <div className="space-y-2">
                       <label htmlFor="phone" className="ml-1 text-[13px] font-medium text-slate-700">Phone Number</label>
                       <div className="relative flex items-center">
@@ -239,7 +250,7 @@ export default function LoginPage() {
                 )}
 
                 {isOtpStep && (
-                  <form onSubmit={step === "phone-otp" ? verifyPhone : verifyEmail} className="space-y-6">
+                  <form onSubmit={step === "phone-otp" ? verifyPhone : verifyEmail} onKeyDown={handleFormKeyDown} className="space-y-6">
                     <div className="space-y-3 text-center">
                       <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-blue-50 ring-1 ring-blue-100">
                         <ShieldCheck aria-hidden="true" className="size-6 text-[#2563EB]" />
@@ -281,7 +292,7 @@ export default function LoginPage() {
                 )}
 
                 {step === "email" && (
-                  <form onSubmit={submitEmail} className="space-y-5">
+                  <form onSubmit={submitEmail} onKeyDown={handleFormKeyDown} className="space-y-5">
                     <div className="space-y-2">
                       <label htmlFor="email" className="ml-1 text-sm font-semibold text-slate-700">Email Address</label>
                       <div className="relative">
@@ -296,7 +307,7 @@ export default function LoginPage() {
                 )}
 
                 {step === "name" && (
-                  <form onSubmit={completeRegistration} className="space-y-5">
+                  <form onSubmit={completeRegistration} onKeyDown={handleFormKeyDown} className="space-y-5">
                     <div className="space-y-2">
                       <label htmlFor="name" className="ml-1 text-sm font-semibold text-slate-700">Your Name</label>
                       <input id="name" name="name" type="text" autoComplete="name" required value={name} onChange={(event) => { setName(event.target.value); setNotice(""); }} placeholder="Enter your full name" className="h-12 w-full rounded-lg border border-slate-200 px-4 text-sm text-slate-900 outline-none transition-all focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10" />
