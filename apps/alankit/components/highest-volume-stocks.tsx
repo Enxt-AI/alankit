@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import SpotlightCard from "@/components/SpotlightCard";
+import { STOCK_SPOTLIGHT_PROPS, StockPreview } from "@/components/stock-preview";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 type VolumeStockItem = {
@@ -205,48 +206,59 @@ export function HighestVolumeStocks() {
           </h3>
         </ScrollReveal>
 
-        {/* 3-Column List Grid */}
-        <div className="mt-4 sm:mt-5 grid grid-cols-1 gap-x-10 gap-y-1 sm:gap-y-2 md:grid-cols-2 lg:grid-cols-3">
+        {/* 3-Column Card Grid */}
+        <div className="mt-4 sm:mt-5 grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
           {volumeColumns.map((column, colIdx) => (
             <ScrollReveal
               key={colIdx}
               variant="fade-up"
               delayMs={100 + colIdx * 120}
-              className="flex flex-col"
+              className="flex flex-col gap-3 sm:gap-5"
             >
               {column.map((stock) => (
-                <Link
+                <StockPreview
                   key={stock.id}
-                  href={`/stocks/${stock.id}`}
-                  className="flex items-center justify-between gap-3 sm:gap-4 border-b border-zinc-100 py-3 sm:py-4 transition-colors hover:bg-zinc-50/80"
+                  id={stock.id}
+                  ticker={stock.ticker}
+                  name={stock.name}
+                  price={stock.price}
+                  change={stock.change}
+                  isPositive={stock.isPositive}
+                  logo={stock.logo}
+                  triggerClassName="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
                 >
-                  {/* Left: Logo + Company Name & Ticker */}
-                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-                    {stock.logo}
-                    <div className="min-w-0">
-                      <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
-                        {stock.name}
-                      </p>
-                      <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500 uppercase leading-tight">
-                        {stock.ticker}
-                      </p>
+                  <SpotlightCard
+                    {...STOCK_SPOTLIGHT_PROPS}
+                    className="flex items-center justify-between gap-3 rounded-xl p-3.5 transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:gap-4 sm:p-4"
+                  >
+                    {/* Left: Logo + Company Name & Ticker */}
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+                      {stock.logo}
+                      <div className="min-w-0">
+                        <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
+                          {stock.name}
+                        </p>
+                        <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500 uppercase leading-tight">
+                          {stock.ticker}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Right: Price + Percentage Change Badge */}
-                  <div className="flex shrink-0 flex-col items-end">
-                    <span className="text-xs sm:text-sm font-normal text-zinc-900">
-                      {stock.price}
-                    </span>
-                    <span
-                      className={`mt-1 inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-white ${
-                        stock.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
-                      }`}
-                    >
-                      {stock.change}
-                    </span>
-                  </div>
-                </Link>
+                    {/* Right: Price + Percentage Change Badge */}
+                    <div className="flex shrink-0 flex-col items-end">
+                      <span className="text-xs sm:text-sm font-normal text-zinc-900">
+                        {stock.price}
+                      </span>
+                      <span
+                        className={`mt-1 inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-white ${
+                          stock.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
+                        }`}
+                      >
+                        {stock.change}
+                      </span>
+                    </div>
+                  </SpotlightCard>
+                </StockPreview>
               ))}
             </ScrollReveal>
           ))}

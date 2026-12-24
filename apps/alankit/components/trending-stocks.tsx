@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { StockPreviewCard } from "@/components/stock-preview-card";
 
 type StockItem = {
   id: string;
@@ -104,33 +104,14 @@ export function TrendingStocks() {
                 variant="fade-up"
                 delayMs={150 + idx * 100}
               >
-                <Link
-                  href={`/stocks/${stock.id}`}
-                  className="flex h-full flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-3.5 sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
-                >
-                  {/* Top: Logo + Ticker & Company Name */}
-                  <div className="flex items-center gap-2.5 sm:gap-3.5">
-                    {stock.logo}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-medium text-zinc-900 leading-tight truncate">
-                        {stock.ticker}
-                      </p>
-                      <p className="mt-1 truncate text-[10px] sm:text-xs text-zinc-500 uppercase tracking-wide leading-tight">
-                        {stock.name}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Bottom: Price + Change Badge */}
-                  <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="text-xs sm:text-sm font-medium text-zinc-900">
-                      {stock.price}
-                    </span>
-                    <span className="inline-flex items-center rounded bg-[#4D9A78] px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-xs font-medium text-white">
-                      {stock.change}
-                    </span>
-                  </div>
-                </Link>
+                <StockPreviewCard
+                  id={stock.id}
+                  ticker={stock.ticker}
+                  name={stock.name}
+                  price={stock.price}
+                  change={stock.change}
+                  logo={stock.logo}
+                />
               </ScrollReveal>
             ))}
           </div>

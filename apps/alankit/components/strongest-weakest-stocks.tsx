@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StockPreview } from "@/components/stock-preview";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 type StockPerfItem = {
@@ -100,44 +100,56 @@ function StockListColumn({
     <div>
       <h3 className="text-base font-normal text-zinc-800 sm:text-xl">{title}</h3>
       <div className="mt-4 sm:mt-5 flex flex-col">
-        {items.map((stock) => (
-          <Link
-            key={stock.id}
-            href={`/stocks/${stock.id}`}
-            className="flex items-center justify-between gap-3 sm:gap-4 border-b border-zinc-100 py-3 sm:py-4 transition-colors hover:bg-zinc-50/80"
-          >
-            {/* Left: Initial Avatar + Company Name & Ticker */}
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-              <div className="flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-full bg-[#F5F5FA]">
-                <span className="text-[11px] sm:text-xs font-medium text-[#5850EC]">
-                  {stock.initial}
+        {items.map((stock) => {
+          const logo = (
+            <div className="flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-full bg-[#F5F5FA]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5850EC]">
+                {stock.initial}
+              </span>
+            </div>
+          );
+
+          return (
+            <StockPreview
+              key={stock.id}
+              id={stock.id}
+              ticker={stock.ticker}
+              name={stock.name}
+              price={stock.price}
+              change={stock.change}
+              isPositive={stock.isPositive}
+              logo={logo}
+              triggerClassName="flex items-center justify-between gap-3 sm:gap-4 border-b border-zinc-100 py-3 sm:py-4 transition-colors hover:bg-zinc-50/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            >
+              {/* Left: Initial Avatar + Company Name & Ticker */}
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+                {logo}
+                <div className="min-w-0">
+                  <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
+                    {stock.name}
+                  </p>
+                  <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500 uppercase leading-tight">
+                    {stock.ticker}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right: Price + Percentage Change Badge */}
+              <div className="flex shrink-0 flex-col items-end">
+                <span className="text-xs sm:text-sm font-normal text-zinc-900">
+                  {stock.price}
+                </span>
+                <span
+                  className={`mt-1 inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-white ${
+                    stock.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
+                  }`}
+                >
+                  {stock.change}
                 </span>
               </div>
-              <div className="min-w-0">
-                <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
-                  {stock.name}
-                </p>
-                <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500 uppercase leading-tight">
-                  {stock.ticker}
-                </p>
-              </div>
-            </div>
-
-            {/* Right: Price + Percentage Change Badge */}
-            <div className="flex shrink-0 flex-col items-end">
-              <span className="text-xs sm:text-sm font-normal text-zinc-900">
-                {stock.price}
-              </span>
-              <span
-                className={`mt-1 inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-white ${
-                  stock.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
-                }`}
-              >
-                {stock.change}
-              </span>
-            </div>
-          </Link>
-        ))}
+            </StockPreview>
+          );
+        })}
       </div>
     </div>
   );

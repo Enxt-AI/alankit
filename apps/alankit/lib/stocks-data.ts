@@ -292,11 +292,16 @@ export const stocksCatalog: StockDetail[] = [
   },
 ];
 
-export function getStockById(rawId: string): StockDetail {
+export function findStockById(rawId: string): StockDetail | undefined {
   const normalized = rawId.trim().toLowerCase();
-  const found = stocksCatalog.find(
+  return stocksCatalog.find(
     (s) => s.id === normalized || s.ticker.toLowerCase() === normalized
   );
+}
+
+export function getStockById(rawId: string): StockDetail {
+  const normalized = rawId.trim().toLowerCase();
+  const found = findStockById(rawId);
 
   if (found) return found;
 
