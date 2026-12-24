@@ -1,3 +1,5 @@
+import SpotlightCard from "@/components/SpotlightCard";
+import { STOCK_SPOTLIGHT_PROPS } from "@/components/stock-preview";
 import { StockPreview } from "@/components/stock-preview";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
@@ -89,17 +91,11 @@ const weakestStocks: StockPerfItem[] = [
   },
 ];
 
-function StockListColumn({
-  title,
-  items,
-}: {
-  title: string;
-  items: StockPerfItem[];
-}) {
+function StockListCard({ title, items }: { title: string; items: StockPerfItem[] }) {
   return (
     <div>
       <h3 className="text-base font-normal text-zinc-800 sm:text-xl">{title}</h3>
-      <div className="mt-4 sm:mt-5 flex flex-col">
+      <div className="mt-4 sm:mt-5 grid grid-cols-1 gap-3 sm:gap-5">
         {items.map((stock) => {
           const logo = (
             <div className="flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-full bg-[#F5F5FA]">
@@ -119,34 +115,39 @@ function StockListColumn({
               change={stock.change}
               isPositive={stock.isPositive}
               logo={logo}
-              triggerClassName="flex items-center justify-between gap-3 sm:gap-4 border-b border-zinc-100 py-3 sm:py-4 transition-colors hover:bg-zinc-50/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+              triggerClassName="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
             >
-              {/* Left: Initial Avatar + Company Name & Ticker */}
-              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-                {logo}
-                <div className="min-w-0">
-                  <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
-                    {stock.name}
-                  </p>
-                  <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500 uppercase leading-tight">
-                    {stock.ticker}
-                  </p>
+              <SpotlightCard
+                {...STOCK_SPOTLIGHT_PROPS}
+                className="flex items-center justify-between gap-3 rounded-xl p-3.5 transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:gap-4 sm:p-4"
+              >
+                {/* Left: Initial Avatar + Company Name & Ticker */}
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+                  {logo}
+                  <div className="min-w-0">
+                    <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
+                      {stock.name}
+                    </p>
+                    <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500 uppercase leading-tight">
+                      {stock.ticker}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* Right: Price + Percentage Change Badge */}
-              <div className="flex shrink-0 flex-col items-end">
-                <span className="text-xs sm:text-sm font-normal text-zinc-900">
-                  {stock.price}
-                </span>
-                <span
-                  className={`mt-1 inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-white ${
-                    stock.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
-                  }`}
-                >
-                  {stock.change}
-                </span>
-              </div>
+                {/* Right: Price + Percentage Change Badge */}
+                <div className="flex shrink-0 flex-col items-end">
+                  <span className="text-xs sm:text-sm font-normal text-zinc-900">
+                    {stock.price}
+                  </span>
+                  <span
+                    className={`mt-1 inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-white ${
+                      stock.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
+                    }`}
+                  >
+                    {stock.change}
+                  </span>
+                </div>
+              </SpotlightCard>
             </StockPreview>
           );
         })}
@@ -161,11 +162,11 @@ export function StrongestWeakestStocks() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-2">
           <ScrollReveal variant="fade-left" delayMs={100}>
-            <StockListColumn title="Strongest stocks" items={strongestStocks} />
+            <StockListCard title="Strongest stocks" items={strongestStocks} />
           </ScrollReveal>
 
           <ScrollReveal variant="fade-right" delayMs={220}>
-            <StockListColumn title="Weakest stocks" items={weakestStocks} />
+            <StockListCard title="Weakest stocks" items={weakestStocks} />
           </ScrollReveal>
         </div>
       </div>
