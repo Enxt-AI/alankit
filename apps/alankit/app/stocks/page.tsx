@@ -2,23 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Columns3,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Columns3, Search, SlidersHorizontal, X } from "lucide-react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { allStocks } from "@/lib/stocks-directory";
+import { STOCK_SPOTLIGHT_PROPS } from "@/components/stock-preview";
+import SpotlightCard from "@/components/SpotlightCard";
+import { StockPreview } from "@/components/stock-preview";
 
 type ViewMode = "card" | "col" | "details";
 
-
 const MAX_STOCK_PRICE = 7500;
 
-const sectorOptions = [
+const SECTOR_OPTIONS = [
   "All Sectors",
   "Finance",
   "Technology Services",
@@ -98,8 +95,7 @@ export default function StocksPage() {
 
   // Reusable filter panel content
   const FiltersInner = (
-    <>
-      {/* Sidebar Header */}
+    <div className="space-y-8">
       <div className="flex items-center justify-between border-b border-zinc-100 pb-3.5">
         <div className="flex items-center gap-2 text-sm font-medium text-zinc-900">
           <SlidersHorizontal className="size-4 text-[#2563EB]" />
@@ -132,7 +128,6 @@ export default function StocksPage() {
         </div>
       </div>
 
-      {/* 1. Search Input */}
       <div>
         <label className="block text-xs font-medium text-zinc-700 mb-2">
           Search Stock
@@ -159,7 +154,6 @@ export default function StocksPage() {
         </div>
       </div>
 
-      {/* 2. Price Seek Bar */}
       <div className="border-t border-zinc-100 pt-5">
         <div className="flex items-center justify-between text-xs mb-2.5">
           <span className="font-medium text-zinc-700">Price Range</span>
@@ -185,7 +179,6 @@ export default function StocksPage() {
           <span>₹{MAX_STOCK_PRICE.toLocaleString("en-IN")}</span>
         </div>
 
-        {/* Quick Price Presets */}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {[
             { label: "Under ₹500", value: 500 },
@@ -209,11 +202,8 @@ export default function StocksPage() {
         </div>
       </div>
 
-      {/* 3. Market Performance Filter */}
       <div className="border-t border-zinc-100 pt-5">
-        <p className="text-xs font-medium text-zinc-700 mb-2.5">
-          Market Trend
-        </p>
+        <p className="text-xs font-medium text-zinc-700 mb-2.5">Market Trend</p>
         <div className="grid grid-cols-3 gap-1.5">
           {[
             { id: "all", label: "All" },
@@ -236,11 +226,10 @@ export default function StocksPage() {
         </div>
       </div>
 
-      {/* 4. Sector Filter List */}
       <div className="border-t border-zinc-100 pt-5">
         <p className="text-xs font-medium text-zinc-700 mb-2.5">Sector</p>
         <div className="space-y-1">
-          {sectorOptions.map((sector) => {
+          {SECTOR_OPTIONS.map((sector) => {
             const active = selectedSector === sector;
             return (
               <button
@@ -250,7 +239,7 @@ export default function StocksPage() {
                 className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
                   active
                     ? "bg-blue-50/80 font-medium text-[#2563EB]"
-                    : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                 }`}
               >
                 <span>{sector}</span>
@@ -262,16 +251,16 @@ export default function StocksPage() {
           })}
         </div>
       </div>
-    </>
+    </div>
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white font-sans">
+    <div className="min-h-screen flex flex-col bg-white font-sans antialiased">
       <Header />
 
       <main className="flex-1 py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          {/* Top Header Row: Title on Left + ONLY View Icons on Right */}
+          {/* Top Header Row: Title on Left + View Mode Switcher on Right */}
           <ScrollReveal variant="fade-up">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-100 pb-6">
               <div>
@@ -284,13 +273,13 @@ export default function StocksPage() {
                 </p>
               </div>
 
-              {/* Right: Compact View Mode Switcher ("View: [List] [Grid] [Col]") */}
+              {/* Right: Compact View Mode Switcher */}
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-xs font-medium text-zinc-500 mr-1 hidden sm:inline">
                   View:
                 </span>
 
-                {/* List / Details View Button */}
+                {/* Details View Button */}
                 <button
                   type="button"
                   onClick={() => setViewMode("details")}
@@ -313,34 +302,16 @@ export default function StocksPage() {
                     strokeLinejoin="round"
                     aria-hidden="true"
                   >
-                    <circle
-                      cx="4.5"
-                      cy="6"
-                      r="1"
-                      fill="currentColor"
-                      stroke="none"
-                    />
+                    <circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none" />
                     <line x1="9" y1="6" x2="20" y2="6" />
-                    <circle
-                      cx="4.5"
-                      cy="12"
-                      r="1"
-                      fill="currentColor"
-                      stroke="none"
-                    />
+                    <circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none" />
                     <line x1="9" y1="12" x2="20" y2="12" />
-                    <circle
-                      cx="4.5"
-                      cy="18"
-                      r="1"
-                      fill="currentColor"
-                      stroke="none"
-                    />
+                    <circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none" />
                     <line x1="9" y1="18" x2="20" y2="18" />
                   </svg>
                 </button>
 
-                {/* Card / Grid View Button */}
+                {/* Card View Button */}
                 <button
                   type="button"
                   onClick={() => setViewMode("card")}
@@ -407,227 +378,128 @@ export default function StocksPage() {
             </span>
           </div>
 
-          {/* Main 2-Column Layout: Left Sidebar Filters + Right Stocks Content */}
-          <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:mt-8 lg:grid-cols-12">
-            {/* LEFT SIDEBAR: Desktop only — hidden on mobile, replaced by drawer */}
-            <aside className="hidden lg:col-span-3 lg:sticky lg:top-6 lg:block">
-              <div className="rounded-xl border border-zinc-200/80 bg-white p-5 space-y-6">
-                {FiltersInner}
+          {/* Main Content: Stocks in Card / Col / Details View */}
+          <div className="mt-6 space-y-8">
+            {/* NO STATE MATCH */}
+            {filteredStocks.length === 0 ? (
+              <div className="rounded-2xl border border-zinc-200/80 bg-white p-12 text-center">
+                <p className="text-base font-medium text-zinc-900">
+                  No stocks match your current filters
+                </p>
+                <p className="mt-1.5 text-xs sm:text-sm text-zinc-500">
+                  Try adjusting your search keyword, sector, or increasing the
+                  price range in the sidebar.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-[#2563EB] px-5 text-xs sm:text-sm font-medium text-white hover:bg-[#1D4ED8] cursor-pointer"
+                >
+                  Reset Filters
+                </button>
               </div>
-            </aside>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {/* VIEW 1: CARD GRID — SpotlightCard bordered cards */}
+                {viewMode === "card" && (
+                  <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {filteredStocks.map((stock) => (
+                      <StockPreview
+                        key={stock.id}
+                        id={stock.id}
+                        ticker={stock.ticker}
+                        name={stock.name}
+                        price={stock.price}
+                        change={stock.change}
+                        isPositive={stock.isPositive}
+                        logo={stock.logo}
+                      />
+                    ))}
+                  </div>
+                )}
 
-            {/* RIGHT MAIN CONTENT: Stocks in Card / Col / Details View */}
-            <div className="lg:col-span-9">
-              {filteredStocks.length === 0 ? (
-                <div className="rounded-2xl border border-zinc-200/80 bg-white p-12 text-center">
-                  <p className="text-base font-medium text-zinc-900">
-                    No stocks match your current filters
-                  </p>
-                  <p className="mt-1.5 text-xs sm:text-sm text-zinc-500">
-                    Try adjusting your search keyword, sector, or increasing the
-                    price range in the sidebar.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-[#2563EB] px-5 text-xs sm:text-sm font-medium text-white hover:bg-[#1D4ED8] cursor-pointer"
-                  >
-                    Reset Filters
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {/* VIEW 1: CARD VIEW (2-col on mobile, 3-col on desktop) */}
-                  {viewMode === "card" && (
-                    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
-                      {filteredStocks.map((stock) => (
-                        <Link
-                          key={stock.id}
-                          href={`/stocks/${stock.id}`}
-                          className="flex h-full flex-col justify-between rounded-xl border border-zinc-200/80 bg-white p-3.5 sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
-                        >
-                          {/* Top: Logo + Ticker & Company Name */}
-                          <div className="flex items-center gap-2.5 sm:gap-3.5">
-                            {stock.logo}
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs sm:text-sm font-medium text-zinc-900 leading-tight truncate">
-                                {stock.ticker}
-                              </p>
-                              <p className="mt-1 truncate text-[10px] sm:text-xs text-zinc-500 uppercase tracking-wide leading-tight">
-                                {stock.name}
-                              </p>
-                            </div>
-                          </div>
+                {/* VIEW 2: COL VIEW (2-Column Compact Row Layout) */}
+                {viewMode === "col" && (
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    {filteredStocks.map((stock) => (
+                      <StockPreview
+                        key={stock.id}
+                        id={stock.id}
+                        ticker={stock.ticker}
+                        name={stock.name}
+                        price={stock.price}
+                        change={stock.change}
+                        isPositive={stock.isPositive}
+                        logo={stock.logo}
+                      />
+                    ))}
+                  </div>
+                )}
 
-                          {/* Bottom: Price + Change Badge */}
-                          <div className="mt-4 sm:mt-7 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <span className="text-xs sm:text-sm font-medium text-zinc-900">
-                              {stock.price}
-                            </span>
-                            <span
-                              className={`inline-flex items-center rounded px-1 sm:px-1.5 py-0.5 text-[10px] sm:text-xs font-medium text-white ${
-                                stock.isPositive
-                                  ? "bg-[#4D9A78]"
-                                  : "bg-[#C8524B]"
-                              }`}
-                            >
-                              {stock.change}
-                            </span>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* VIEW 2: COL VIEW (2-Column Compact Row Layout next to Sidebar) */}
-                  {viewMode === "col" && (
-                    <div className="grid grid-cols-1 gap-x-8 gap-y-1 md:grid-cols-2">
-                      {filteredStocks.map((stock) => (
-                        <Link
-                          key={stock.id}
-                          href={`/stocks/${stock.id}`}
-                          className="flex items-center justify-between gap-4 border-b border-zinc-100 py-4 transition-colors hover:bg-zinc-50/80 px-2 rounded-lg"
-                        >
-                          {/* Left: Logo + Company Name & Ticker */}
-                          <div className="flex min-w-0 items-center gap-3.5">
-                            {stock.logo}
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-normal text-zinc-900">
-                                {stock.name}
-                              </p>
-                              <p className="mt-0.5 text-xs text-zinc-500 uppercase">
-                                {stock.ticker}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Right: Price + Percentage Change Badge */}
-                          <div className="flex shrink-0 flex-col items-end">
-                            <span className="text-sm font-normal text-zinc-900">
-                              {stock.price}
-                            </span>
-                            <span
-                              className={`mt-1 inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium text-white ${
-                                stock.isPositive
-                                  ? "bg-[#4D9A78]"
-                                  : "bg-[#C8524B]"
-                              }`}
-                            >
-                              {stock.change}
-                            </span>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* VIEW 3: DETAILS / LIST VIEW (Full Financial Table) */}
-                  {viewMode === "details" && (
-                    <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
-                      <div className="overflow-x-auto">
-                        <table className="w-full min-w-[780px] border-collapse text-left">
-                          <thead>
-                            <tr className="border-b border-zinc-100 text-xs font-normal text-zinc-500">
-                              <th className="py-3.5 pl-5 pr-4 font-normal">
-                                Symbol
-                              </th>
-                              <th className="px-4 py-3.5 font-normal">Price</th>
-                              <th className="px-4 py-3.5 font-normal">
-                                Change %
-                              </th>
-                              <th className="px-4 py-3.5 font-normal">
-                                Volume
-                              </th>
-                              <th className="px-4 py-3.5 font-normal">
-                                Rel Volume
-                              </th>
-                              <th className="px-4 py-3.5 font-normal">
-                                Market Cap
-                              </th>
-                              <th className="px-4 py-3.5 font-normal">
-                                Dividend %
-                              </th>
-                              <th className="py-3.5 pl-4 pr-5 font-normal">
-                                Sector
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-zinc-100 text-sm">
-                            {filteredStocks.map((row) => (
-                              <tr
-                                key={row.id}
-                                className="transition-colors hover:bg-zinc-50/70"
-                              >
-                                {/* Symbol Column */}
-                                <td className="py-4 pl-5 pr-4">
-                                  <Link
-                                    href={`/stocks/${row.id}`}
-                                    className="flex items-center gap-3 group"
-                                  >
-                                    <div className="scale-75 origin-left -mr-2">
-                                      {row.logo}
-                                    </div>
-                                    <span className="inline-flex items-center rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 group-hover:bg-blue-50 group-hover:text-[#2563EB] transition-colors">
-                                      {row.ticker}
-                                    </span>
-                                    <span className="max-w-[180px] truncate text-xs sm:text-[13px] font-normal text-zinc-900 uppercase group-hover:text-[#2563EB] transition-colors">
-                                      {row.name}
-                                    </span>
-                                  </Link>
-                                </td>
-
-                                {/* Price */}
-                                <td className="px-4 py-4 text-xs sm:text-[13px] text-zinc-900">
-                                  {row.price}
-                                </td>
-
-                                {/* Change % */}
-                                <td className="px-4 py-4">
-                                  <span
-                                    className={`inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium text-white ${
-                                      row.isPositive
-                                        ? "bg-[#4D9A78]"
-                                        : "bg-[#C8524B]"
-                                    }`}
-                                  >
-                                    {row.change}
+                {/* VIEW 3: DETAILS / LIST VIEW (Full Financial Table) */}
+                {viewMode === "details" && (
+                  <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[820px] border-collapse text-left">
+                        <thead>
+                          <tr className="border-b border-zinc-100 text-xs font-normal text-zinc-500">
+                            <th className="py-4 pl-4 pr-5 font-normal">
+                              Symbol
+                            </th>
+                            <th className="px-4 py-4 font-normal">Price</th>
+                            <th className="px-4 py-4 font-normal">Change %</th>
+                            <th className="px-4 py-4 font-normal">Volume</th>
+                            <th className="px-4 py-4 font-normal">Rel Volume</th>
+                            <th className="px-4 py-4 font-normal">Market Cap</th>
+                            <th className="px-4 py-4 font-normal">Dividend %</th>
+                            <th className="px-4 py-4 font-normal">Sector</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100 text-sm">
+                          {filteredStocks.map((row) => (
+                            <tr key={row.id} className="transition-colors hover:bg-zinc-50/70">
+                              <td className="py-4 pl-4 pr-5">
+                                <Link href={`/stocks/${row.id}`} className="flex items-center gap-3 group">
+                                  <div className="scale-75 origin-left -mr-2">{row.logo}</div>
+                                  <span className="inline-flex items-center rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 group-hover:bg-blue-50 group-hover:text-[#2563EB] transition-colors">
+                                    {row.ticker}
                                   </span>
-                                </td>
+                                  <span className="max-w-[200px] truncate text-xs sm:text-[14px] font-normal text-zinc-900 uppercase group-hover:text-[#2563EB] transition-colors">
+                                    {row.name}
+                                  </span>
+                                </Link>
+                              </td>
 
-                                {/* Volume */}
-                                <td className="px-4 py-4 text-xs sm:text-[13px] text-zinc-900">
-                                  {row.volume}
-                                </td>
+                              <td className="px-4 py-4 text-xs sm:text-[14px] text-zinc-900">{row.price}</td>
 
-                                {/* Rel Volume */}
-                                <td className="px-4 py-4 text-xs sm:text-[13px] text-zinc-900">
-                                  {row.relVolume}
-                                </td>
+                              <td className="px-4 py-4">
+                                <span
+                                  className={`inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium text-white ${
+                                    row.isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"}
+                                  `}
+                                >
+                                  {row.change}
+                                </span>
+                              </td>
 
-                                {/* Market Cap */}
-                                <td className="px-4 py-4 text-xs sm:text-[13px] text-zinc-900">
-                                  {row.marketCap}
-                                </td>
+                              <td className="px-4 py-4 text-xs sm:text-[14px] text-zinc-900">{row.volume}</td>
 
-                                {/* Dividend % */}
-                                <td className="px-4 py-4 text-xs sm:text-[13px] text-zinc-900">
-                                  {row.dividendYield}
-                                </td>
+                              <td className="px-4 py-4 text-xs sm:text-[14px] text-zinc-900">{row.relVolume}</td>
 
-                                {/* Sector */}
-                                <td className="py-4 pl-4 pr-5 text-xs sm:text-[13px] text-zinc-800">
-                                  {row.sector}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                              <td className="px-4 py-4 text-xs sm:text-[14px] text-zinc-900">{row.marketCap}</td>
+
+                              <td className="px-4 py-4 text-xs sm:text-[14px] text-zinc-900">{row.dividendYield}</td>
+
+                              <td className="py-4 pl-4 pr-5 text-xs sm:text-[14px] text-zinc-800">{row.sector}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
-                  )}
-                </>
-              )}
-            </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </main>
@@ -637,20 +509,14 @@ export default function StocksPage() {
       <div
         aria-hidden={!mobileFiltersOpen}
         onClick={() => setMobileFiltersOpen(false)}
-        className={`fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] transition-opacity duration-300 lg:hidden ${
-          mobileFiltersOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
+        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] transition-opacity duration-300 lg:hidden"
       />
       {/* Drawer Panel */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Filters"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[85%] max-w-[360px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
-          mobileFiltersOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className="fixed inset-y-0 left-0 z-50 flex w-[85%] max-w-[360px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden"
       >
         {/* Drawer scrollable content */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-6">
