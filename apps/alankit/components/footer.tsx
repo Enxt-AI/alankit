@@ -77,7 +77,7 @@ export function Footer() {
     <footer className="w-full bg-[#F7F9FA] text-zinc-900">
       <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10">
         {/* Top App Download Banner */}
-        <ScrollReveal variant="fade-up">
+        {/* <ScrollReveal variant="fade-up">
           <div className="flex flex-col items-start justify-between gap-6 border-y border-zinc-200/80 py-8 md:flex-row md:items-center">
             <div>
               <p className="text-lg font-normal leading-snug text-zinc-900 sm:text-[21px]">
@@ -87,7 +87,7 @@ export function Footer() {
               </p>
             </div>
           </div>
-        </ScrollReveal>
+        </ScrollReveal> */}
 
         {/* Bottom 5-Column Links & Contact Info */}
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 pt-12 pb-8 sm:grid-cols-3 lg:grid-cols-5">
