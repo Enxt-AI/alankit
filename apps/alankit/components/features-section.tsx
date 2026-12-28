@@ -143,7 +143,7 @@ export function FeaturesSection() {
       className="w-full bg-white py-10 sm:py-24 overflow-hidden scroll-mt-16"
     >
       <div className="mx-auto max-w-6xl px-6 lg:px-10 space-y-12 sm:space-y-32">
-        {/* Top Feature Row: Watchlist UI + "Easily monitor stock movements on GoStock" */}
+        {/* Top Feature Row: Watchlist UI + "Easily track unlisted stocks on UnlistedScripts" */}
         <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Left: Purple Gradient Card with Watchlist UI */}
           <ScrollReveal variant="fade-left" delayMs={80} className="mx-auto w-full max-w-[360px] sm:max-w-[440px]">
@@ -225,9 +225,9 @@ export function FeaturesSection() {
           {/* Right: Text Content */}
           <ScrollReveal variant="fade-right" delayMs={200} className="max-w-md">
             <h2 className="text-2xl font-medium tracking-tight text-zinc-900 sm:text-4xl sm:leading-[1.2]">
-              Easily monitor
+              Easily track
               <br />
-              stock movements
+              unlisted stocks
               <br />
               on{" "}
               <span className="bg-linear-to-r from-[#6366F1] to-[#60A5FA] bg-clip-text text-transparent">
@@ -236,9 +236,9 @@ export function FeaturesSection() {
             </h2>
 
             <p className="mt-3 sm:mt-4 text-xs leading-relaxed text-zinc-500 sm:text-sm">
-              Monitor the stocks you are after in real time
-              <br className="hidden sm:inline" /> and of course easily and
-              accurately
+              Follow price movements of India&apos;s top unlisted companies,
+              <br className="hidden sm:inline" /> with real-time updates and
+              easy-to-read insights
             </p>
 
             <ul className="mt-5 sm:mt-6 space-y-2.5 sm:space-y-3">
@@ -246,13 +246,13 @@ export function FeaturesSection() {
                 <span className="flex size-4 sm:size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700">
                   <Check className="size-3 stroke-[2.5]" />
                 </span>
-                <span>Monitor stocks easily and accurately</span>
+                <span>Track unlisted share prices and trends in real time</span>
               </li>
               <li className="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-zinc-600">
                 <span className="flex size-4 sm:size-5 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700">
                   <Check className="size-3 stroke-[2.5]" />
                 </span>
-                <span>Get regular reports on the shares you own</span>
+                <span>Build a watchlist and get regular updates on your holdings</span>
               </li>
             </ul>
 
@@ -264,20 +264,20 @@ export function FeaturesSection() {
           </ScrollReveal>
         </div>
 
-        {/* Bottom Feature Row: "A wide variety of stocks..." + Stacked Apple Portfolio Card */}
+        {/* Bottom Feature Row: "A curated range of India's top unlisted companies" + Stacked Unlisted Stock Cards */}
         <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Left: Text Content */}
           <ScrollReveal variant="fade-left" delayMs={80} className="max-w-md">
             <span className="inline-block rounded-full bg-zinc-100 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-zinc-700">
-              GET A LOT OF INVESTMENT EASY
+              UNLISTED SHARES, SIMPLIFIED
             </span>
 
             <h2 className="mt-4 sm:mt-5 text-2xl font-medium tracking-tight text-zinc-900 sm:text-4xl sm:leading-[1.2]">
-              A wide variety of
+              A curated range of
               <br />
-              stocks from all over
+              India&apos;s top unlisted
               <br />
-              the world
+              companies
             </h2>
 
             <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
@@ -291,8 +291,8 @@ export function FeaturesSection() {
                   <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
                 </svg>
                 <p className="text-xs leading-relaxed text-zinc-500">
-                  Starting from local stocks, US stocks you can find and you can
-                  buy here
+                  Discover pre-IPO and unlisted shares from India&apos;s leading
+                  and fast-growing companies
                 </p>
               </div>
 
@@ -306,14 +306,14 @@ export function FeaturesSection() {
                   <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
                 </svg>
                 <p className="text-xs leading-relaxed text-zinc-500">
-                  You can buy international stocks easily and quickly only on
-                  GoStock
+                  Buy and track your unlisted portfolio with Alankit&apos;s
+                  decades of trust and expertise
                 </p>
               </div>
             </div>
           </ScrollReveal>
 
-          {/* Right: Purple Gradient Card with Stacked Apple Share Cards */}
+          {/* Right: Purple Gradient Card with Stacked Unlisted Stock Cards */}
           <ScrollReveal variant="fade-right" delayMs={200} className="mx-auto w-full max-w-[360px] sm:max-w-[440px]">
             <div className="relative flex min-h-[320px] sm:min-h-[380px] items-center justify-center rounded-3xl sm:rounded-4xl bg-linear-to-br from-[#2E1A68] via-[#1D1046] to-[#11092B] p-4 sm:p-10 shadow-xl overflow-hidden">
               {/* Subtle radial glow */}
