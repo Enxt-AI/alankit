@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bookmark, BookmarkCheck, ShoppingBag } from "lucide-react";
+import { Bookmark, BookmarkCheck, IndianRupee, ShoppingBag } from "lucide-react";
 
 const WATCHLIST_STORAGE_KEY = "alankit-watchlist";
 
@@ -59,6 +59,13 @@ export function StockActions({
         >
           <ShoppingBag className="size-4" />
           Buy {ticker}
+        </Link>
+        <Link
+          href={`/support?topic=sell&stock=${encodeURIComponent(ticker)}`}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-[#2563EB]"
+        >
+          <IndianRupee className="size-4" />
+          Sell
         </Link>
         <button
           type="button"

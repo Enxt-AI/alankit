@@ -1,16 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
   Building2,
   Check,
   ChevronDown,
+  Clock,
   Copy,
   CreditCard,
   Download,
+  Eye,
   FileText,
   Hash,
+  Mail,
   MapPin,
+  Users,
 } from "lucide-react";
 import type { StockDetail } from "@/lib/stocks-data";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
@@ -24,6 +30,61 @@ const financialStatementTabs = [
   "Cash Flow",
 ] as const;
 type FinancialStatementTab = (typeof financialStatementTabs)[number];
+
+type Basis = "Standalone" | "Consolidated";
+
+function BasisToggle({
+  value,
+  onChange,
+  label,
+}: {
+  value: Basis;
+  onChange: (next: Basis) => void;
+  label: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex rounded-lg border border-zinc-200/90 bg-white p-0.5"
+    >
+      {(["Standalone", "Consolidated"] as const).map((basis) => {
+        const isActive = value === basis;
+        return (
+          <button
+            key={basis}
+            type="button"
+            onClick={() => onChange(basis)}
+            aria-pressed={isActive}
+            className={`h-8 rounded-md px-3 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer ${
+              isActive
+                ? "bg-[#2563EB] text-white"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            {basis}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
+
+const directorToneClasses = [
+  "bg-[#EFF6FF] text-[#2563EB]",
+  "bg-[#F0FDF4] text-[#059669]",
+  "bg-[#FEF3E2] text-[#D97706]",
+  "bg-[#F5F3FF] text-[#7C3AED]",
+];
 
 type FinancialRow = {
   metric: string;
@@ -57,8 +118,9 @@ function yoyOf(fy24: number, fy25: number): { text: string; tone: "up" | "down" 
   };
 }
 
-function getProfitLossRows(stock: StockDetail): FinancialRow[] {
-  const rev25 = parseCrValue(stock.stats.revenue);
+function getProfitLossRows(stock: StockDetail, basis: Basis): FinancialRow[] {
+  const basisFactor = basis === "Consolidated" ? 1.12 : 1;
+  const rev25 = parseCrValue(stock.stats.revenue) * basisFactor;
   const rev24 = rev25 * 0.92;
   const rev23 = rev25 * 0.68;
 
@@ -95,7 +157,8 @@ function getProfitLossRows(stock: StockDetail): FinancialRow[] {
   const ebit24 = ebitda24 - dep24;
   const ebit23 = ebitda23 - dep23;
 
-  const net25 = parseCrValue(stock.stats.netIncome);
+  const net25 =
+    parseCrValue(stock.stats.netIncome) * (basis === "Consolidated" ? 1.18 : 1);
   const net24 = net25 * 0.88;
   const net23 = net25 * 0.61;
 
@@ -133,8 +196,9 @@ function getProfitLossRows(stock: StockDetail): FinancialRow[] {
   ];
 }
 
-function getBalanceSheetRows(stock: StockDetail): FinancialRow[] {
-  const rev25 = parseCrValue(stock.stats.revenue);
+function getBalanceSheetRows(stock: StockDetail, basis: Basis): FinancialRow[] {
+  const basisFactor = basis === "Consolidated" ? 1.12 : 1;
+  const rev25 = parseCrValue(stock.stats.revenue) * basisFactor;
   const scale = (f: number) => rev25 * f;
   const row = (metric: string, m23: number, m24: number, m25: number, bold?: boolean): FinancialRow => {
     const y = yoyOf(m24, m25);
@@ -153,8 +217,9 @@ function getBalanceSheetRows(stock: StockDetail): FinancialRow[] {
   ];
 }
 
-function getCashFlowRows(stock: StockDetail): FinancialRow[] {
-  const rev25 = parseCrValue(stock.stats.revenue);
+function getCashFlowRows(stock: StockDetail, basis: Basis): FinancialRow[] {
+  const basisFactor = basis === "Consolidated" ? 1.12 : 1;
+  const rev25 = parseCrValue(stock.stats.revenue) * basisFactor;
   const scale = (f: number) => rev25 * f;
   const row = (metric: string, m23: number, m24: number, m25: number, bold?: boolean): FinancialRow => {
     const y = yoyOf(m24, m25);
@@ -173,130 +238,145 @@ function getCashFlowRows(stock: StockDetail): FinancialRow[] {
 type NewsArticle = {
   id: string;
   title: string;
+  excerpt: string;
   date: string;
+  readTime: string;
 };
 
-function getStockNews(ticker: string): {
-  leftCol: NewsArticle[];
-  rightCol: NewsArticle[];
-} {
-  return {
-    leftCol: [
-      {
-        id: "n1",
-        title:
-          "Nifty 50 & Sensex Expected to Rally Today, Check Top Indian Stock Picks for Monday",
-        date: "January 7, 2025",
-      },
-      {
-        id: "n2",
-        title: `${ticker} Performance Supported by Strong Q3 Earnings and Retail Expansion Across India`,
-        date: "January 10, 2025",
-      },
-      {
-        id: "n3",
-        title:
-          "Touching New Highs Last Week, See Indian Unlisted Market & Nifty Projections for Monday",
-        date: "January 12, 2025",
-      },
-      {
-        id: "n4",
-        title: `Here Are Analyst Recommendations for ${ticker}, NSE, HDBFIN, and NSDL Today`,
-        date: "January 14, 2025",
-      },
-    ],
-    rightCol: [
-      {
-        id: "n5",
-        title: `Ahead of Pre-IPO Filing, Institutional Demand Surges for ${ticker} and Tata Group Shares`,
-        date: "January 18, 2025",
-      },
-      {
-        id: "n6",
-        title:
-          "Check Indian Unlisted Stock Valuations and Sensex Outlook for Today's Session",
-        date: "January 21, 2025",
-      },
-      {
-        id: "n7",
-        title: "Watch Top Indian Financial & Tech Stocks Recommended by Analysts This Week",
-        date: "January 24, 2025",
-      },
-      {
-        id: "n8",
-        title: `Check Target Prices for ${ticker}, RELIANCE, HDFCBANK, and TCS for Tuesday Trading`,
-        date: "January 25, 2025",
-      },
-    ],
-  };
-}
-
-type StockDocument = {
-  id: string;
-  name: string;
-  meta: string;
-};
-
-function getStockDocuments(stock: StockDetail): StockDocument[] {
+function getStockNews(stock: StockDetail): NewsArticle[] {
   return [
     {
-      id: "d1",
-      name: `${stock.name} — Annual Report FY25`,
-      meta: "PDF • 4.2 MB",
+      id: "n1",
+      title: `${stock.ticker} Reports Steady Growth as Investor Interest in Unlisted Shares Builds`,
+      excerpt: `${stock.name} (${stock.ticker}) continues to expand its India footprint, with analysts pointing to improving earnings visibility and sustained demand in the pre-IPO market.`,
+      date: "6 days ago",
+      readTime: "2 min read",
     },
     {
-      id: "d2",
-      name: `${stock.ticker} — Financial Results Q4 FY25`,
-      meta: "PDF • 1.8 MB",
+      id: "n2",
+      title: `${stock.ticker} Valuation in Focus as Institutional Demand for Pre-IPO Shares Rises`,
+      excerpt: `Recent dealer conversations suggest growing institutional appetite for ${stock.ticker}, with valuation comparisons increasingly centred on earnings quality and sector positioning.`,
+      date: "2 weeks ago",
+      readTime: "3 min read",
     },
     {
-      id: "d3",
-      name: `${stock.ticker} — Shareholding Pattern`,
-      meta: "PDF • 0.9 MB",
+      id: "n3",
+      title: `Analysts Flag ${stock.ticker} as a Key Unlisted Stock to Watch This Quarter`,
+      excerpt: `Market participants are tracking ${stock.name} for updates on business momentum, shareholder disclosures, and potential listing timelines.`,
+      date: "1 month ago",
+      readTime: "3 min read",
     },
     {
-      id: "d4",
-      name: `${stock.name} — Company Prospectus`,
-      meta: "PDF • 6.5 MB",
+      id: "n4",
+      title: `What ${stock.ticker}'s Latest Disclosures Mean for Shareholders`,
+      excerpt: `A closer look at the latest company filings from ${stock.name}, including board updates, financial statements, and key governance disclosures.`,
+      date: "2 months ago",
+      readTime: "4 min read",
     },
   ];
+}
+
+type DocumentItem = {
+  id: string;
+  name: string;
+  fy: string;
+  type: string;
+  attachments: number;
+};
+
+function getStockDocuments(stock: StockDetail, basis: Basis) {
+  const annualReturns: DocumentItem[] = ["2025", "2024"].map((year) => ({
+    id: `mgt7-${year}`,
+    name: `Annual Return MGT 7 ${year}`,
+    fy: `FY ${year}-03-31`,
+    type: "Annual Return (MGT-7)",
+    attachments: 1,
+  }));
+
+  const financialStatements: DocumentItem[] = ["2025", "2024", "2023"].map(
+    (year) => ({
+      id: `aoc4-${basis.toLowerCase()}-${year}`,
+      name: `Financial Statements AOC 4 ${basis} ${year}`,
+      fy: `FY ${year}-03-31`,
+      type: `Financial Statement - ${basis} (AOC-4)`,
+      attachments: 2,
+    }),
+  );
+
+  return { annualReturns, financialStatements };
+}
+
+function DocumentRow({ doc }: { doc: DocumentItem }) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 px-6 py-4 transition-colors hover:bg-zinc-50/70">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-zinc-50 text-zinc-500">
+        <FileText className="size-4" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs sm:text-sm font-medium text-zinc-900">
+          {doc.name}
+        </p>
+        <p className="mt-1 text-[11px] text-zinc-500">
+          {doc.fy} • {doc.type}
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer"
+        >
+          <Download className="size-3.5" />
+          <span className="hidden sm:inline">Download</span>
+        </button>
+        <button
+          type="button"
+          aria-label={`View ${doc.attachments} attachments for ${doc.name}`}
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer"
+        >
+          <Eye className="size-3.5" />
+          <span className="hidden sm:inline">
+            View attachments ({doc.attachments})
+          </span>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function getStockFaqs(stock: StockDetail) {
   return [
     {
       id: "q1",
-      question: `What is the current market capitalization of ${stock.ticker} stock?`,
-      answer: `The current market capitalization of ${stock.name} (${stock.ticker}) is ${stock.stats.marketCap} ${stock.stats.marketCapCurrency || stock.currency}.`,
+      question: `What is the current share price of ${stock.name} (${stock.ticker})?`,
+      answer: `As of ${stock.lastUpdated}, ${stock.ticker} is trading at ₹${stock.price.toLocaleString("en-IN")} per share (${stock.changeAmount}, ${stock.changePercent}).`,
     },
     {
       id: "q2",
-      question: `What is the P/E (Price-to-Earnings) ratio of ${stock.ticker} stock?`,
-      answer: `${stock.ticker} currently trades at a Price-to-Earnings (P/E) ratio of ${stock.stats.peRatio} with a Basic EPS of ${stock.stats.basicEps} ${stock.stats.basicEpsCurrency || stock.currency}.`,
+      question: `What is the minimum order quantity for ${stock.ticker} shares?`,
+      answer: `You can start with ${stock.minimumOrder}. Orders are placed in whole shares and settled off-market to your Demat account.`,
     },
     {
       id: "q3",
-      question: `What is the 52-week high of ${stock.ticker} stock?`,
-      answer: `The highest price reached by ${stock.ticker} in the last 52 weeks is 940 ${stock.currency}.`,
+      question: `How can I buy ${stock.ticker} unlisted shares?`,
+      answer: `Click "Buy ${stock.ticker}" above to place an order, or contact our support team for help with availability, pricing, and documentation.`,
     },
     {
       id: "q4",
-      question: `What is the 52-week low of ${stock.ticker} stock?`,
-      answer: `The lowest price recorded by ${stock.ticker} in the last 52 weeks is 450 ${stock.currency}.`,
+      question: "How long does settlement of unlisted shares take?",
+      answer:
+        "Once your payment is verified, unlisted shares are typically credited to your NSDL or CDSL Demat account within T+1 working day via off-market transfer.",
     },
     {
       id: "q5",
-      question: `What is the price target for ${stock.ticker} stock?`,
-      answer: `Analyst consensus rates ${stock.ticker} as "${stock.analystRating.label}" with technical indicators suggesting "${stock.technicalRating.label}".`,
+      question: "Are unlisted shares legal to buy and hold in India?",
+      answer:
+        "Yes. Unlisted shares are legal financial instruments in India. They are held in Demat form and transferred off-market through registered intermediaries, subject to applicable company and tax laws.",
     },
     {
       id: "q6",
-      question: `Does ${stock.ticker} stock pay dividends?`,
-      answer: `${
-        stock.stats.dividendYield !== "0.00%"
-          ? `Yes, ${stock.ticker} pays dividends with a current dividend yield of ${stock.stats.dividendYield}.`
-          : `${stock.ticker} currently has a reported dividend yield of 0.00%.`
-      }`,
+      question: "How are gains from unlisted shares taxed?",
+      answer:
+        "Gains from unlisted shares held for more than 24 months are generally taxed as long-term capital gains at 12.5%, while shorter holdings are taxed at applicable slab rates. Confirm current rules with your tax advisor.",
     },
   ];
 }
@@ -305,9 +385,12 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
   const [activeTab, setActiveTab] = useState<DetailTab>("Overall");
   const [activeFinancialStatement, setActiveFinancialStatement] =
     useState<FinancialStatementTab>("Profit & Loss");
+  const [activeBasis, setActiveBasis] = useState<Basis>("Standalone");
+  const [docBasis, setDocBasis] = useState<Basis>("Standalone");
   const [showMoreStats, setShowMoreStats] = useState(false);
   const [readMoreAbout, setReadMoreAbout] = useState(false);
   const [showAllNews, setShowAllNews] = useState(false);
+  const [showAllDirectors, setShowAllDirectors] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -323,9 +406,29 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
     }, 1500);
   };
 
-  const newsColumns = getStockNews(stock.ticker);
-  const documents = getStockDocuments(stock);
+  const news = getStockNews(stock);
+  const featuredNews = news[0];
+  const isLightLogo = stock.logoBg.toLowerCase() === "#f4f4f5";
+  const documents = getStockDocuments(stock, docBasis);
   const faqs = getStockFaqs(stock);
+
+  const isConsolidated = activeBasis === "Consolidated";
+  const basisFactor = isConsolidated ? 1.12 : 1;
+  const bookValue = parseFloat(stock.stats.bookValue) * (isConsolidated ? 1.06 : 1);
+  const basicEps = parseFloat(stock.stats.basicEps) * (isConsolidated ? 1.1 : 1);
+  const peRatio = parseFloat(stock.stats.peRatio) / (isConsolidated ? 1.1 : 1);
+  const priceToBook = stock.price / bookValue;
+  const netIncome = parseCrValue(stock.stats.netIncome) * basisFactor;
+  const revenue = parseCrValue(stock.stats.revenue) * basisFactor;
+  const debtToEquity =
+    parseFloat(stock.stats.debtToEquity) * (isConsolidated ? 1.08 : 1);
+  const high52 = Math.max(...stock.series1M);
+  const low52 = Math.min(...stock.series1M);
+  const formatCr = (n: number) =>
+    `${n.toLocaleString("en-IN", { maximumFractionDigits: 0 })} Cr`;
+  const visibleDirectors = showAllDirectors
+    ? stock.boardOfDirectors
+    : stock.boardOfDirectors.slice(0, 4);
 
   return (
     <div className="mt-10 space-y-10">
@@ -423,15 +526,21 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
         </div>
       </ScrollReveal>
 
-      {/* 1. Key statistics (Translated from "Statistik kunci") */}
+      {/* 1. Key Fundamentals */}
       <ScrollReveal variant="fade-up">
-        <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
-          Key statistics
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
+            Key Fundamentals
+          </h2>
+          <BasisToggle
+            value={activeBasis}
+            onChange={setActiveBasis}
+            label="Key fundamentals basis"
+          />
+        </div>
 
         <div className="mt-5 rounded-xl border border-zinc-200/80 bg-white p-6">
           <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
-            {/* Row 1 */}
             <div>
               <p className="text-xs text-zinc-500">Market capitalization</p>
               <p className="mt-2 text-sm font-medium text-zinc-900">
@@ -445,6 +554,45 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
             </div>
 
             <div>
+              <p className="text-xs text-zinc-500">Basic EPS</p>
+              <p className="mt-2 text-sm font-medium text-zinc-900">
+                {basicEps.toFixed(1)}{" "}
+                <span className="text-xs font-normal text-zinc-500">
+                  {stock.stats.basicEpsCurrency || stock.currency}
+                </span>
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-zinc-500">Price to earnings ratio</p>
+              <p className="mt-2 text-sm font-medium text-zinc-900">
+                {peRatio.toFixed(1)}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-zinc-500">Price to book ratio</p>
+              <p className="mt-2 text-sm font-medium text-zinc-900">
+                {Number.isFinite(priceToBook) ? priceToBook.toFixed(2) : "—"}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-zinc-500">Book value</p>
+              <p className="mt-2 text-sm font-medium text-zinc-900">
+                ₹{bookValue.toFixed(1)}{" "}
+                <span className="text-xs font-normal text-zinc-500">INR</span>
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-zinc-500">Debt to equity</p>
+              <p className="mt-2 text-sm font-medium text-zinc-900">
+                {debtToEquity.toFixed(2)}
+              </p>
+            </div>
+
+            <div>
               <p className="text-xs text-zinc-500">Dividend yield</p>
               <p className="mt-2 text-sm font-medium text-zinc-900">
                 {stock.stats.dividendYield}
@@ -452,74 +600,54 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
             </div>
 
             <div>
-              <p className="text-xs text-zinc-500">Basic EPS</p>
+              <p className="text-xs text-zinc-500">Face value</p>
               <p className="mt-2 text-sm font-medium text-zinc-900">
-                {stock.stats.basicEps}{" "}
-                {stock.stats.basicEpsCurrency && (
-                  <span className="text-xs font-normal text-zinc-500">
-                    {stock.stats.basicEpsCurrency}
-                  </span>
-                )}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-zinc-500">Price to earnings ratio</p>
-              <p className="mt-2 text-sm font-medium text-zinc-900">
-                {stock.stats.peRatio}
-              </p>
-            </div>
-
-            {/* Row 2 */}
-            <div>
-              <p className="text-xs text-zinc-500">Net income</p>
-              <p className="mt-2 text-sm font-medium text-zinc-900">
-                {stock.stats.netIncome}{" "}
-                {stock.stats.netIncomeCurrency && (
-                  <span className="text-xs font-normal text-zinc-500">
-                    {stock.stats.netIncomeCurrency}
-                  </span>
-                )}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-zinc-500">Revenue</p>
-              <p className="mt-2 text-sm font-medium text-zinc-900">
-                {stock.stats.revenue}{" "}
-                {stock.stats.revenueCurrency && (
-                  <span className="text-xs font-normal text-zinc-500">
-                    {stock.stats.revenueCurrency}
-                  </span>
-                )}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-zinc-500">Shares float</p>
-              <p className="mt-2 text-sm font-medium text-zinc-900">
-                {stock.stats.sharesFloat}{" "}
-                {stock.stats.sharesFloatCurrency && (
-                  <span className="text-xs font-normal text-zinc-500">
-                    {stock.stats.sharesFloatCurrency}
-                  </span>
-                )}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-zinc-500">Beta (1Y)</p>
-              <p className="mt-2 text-sm font-medium text-zinc-900">
-                {stock.stats.beta}
+                ₹{stock.stats.faceValue}{" "}
+                <span className="text-xs font-normal text-zinc-500">INR</span>
               </p>
             </div>
 
             {showMoreStats && (
               <>
                 <div>
+                  <p className="text-xs text-zinc-500">Net income</p>
+                  <p className="mt-2 text-sm font-medium text-zinc-900">
+                    {formatCr(netIncome)}{" "}
+                    <span className="text-xs font-normal text-zinc-500">
+                      {stock.stats.netIncomeCurrency || stock.currency}
+                    </span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500">Revenue</p>
+                  <p className="mt-2 text-sm font-medium text-zinc-900">
+                    {formatCr(revenue)}{" "}
+                    <span className="text-xs font-normal text-zinc-500">
+                      {stock.stats.revenueCurrency || stock.currency}
+                    </span>
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500">Shares float</p>
+                  <p className="mt-2 text-sm font-medium text-zinc-900">
+                    {stock.stats.sharesFloat}{" "}
+                    {stock.stats.sharesFloatCurrency && (
+                      <span className="text-xs font-normal text-zinc-500">
+                        {stock.stats.sharesFloatCurrency}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500">Beta (1Y)</p>
+                  <p className="mt-2 text-sm font-medium text-zinc-900">
+                    {stock.stats.beta}
+                  </p>
+                </div>
+                <div>
                   <p className="text-xs text-zinc-500">52W High</p>
                   <p className="mt-2 text-sm font-medium text-zinc-900">
-                    940{" "}
+                    ₹{high52.toLocaleString("en-IN")}{" "}
                     <span className="text-xs font-normal text-zinc-500">
                       {stock.currency}
                     </span>
@@ -528,7 +656,7 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
                 <div>
                   <p className="text-xs text-zinc-500">52W Low</p>
                   <p className="mt-2 text-sm font-medium text-zinc-900">
-                    450{" "}
+                    ₹{low52.toLocaleString("en-IN")}{" "}
                     <span className="text-xs font-normal text-zinc-500">
                       {stock.currency}
                     </span>
@@ -540,15 +668,10 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
                     3.12M
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-zinc-500">Price / Book</p>
-                  <p className="mt-2 text-sm font-medium text-zinc-900">2.45</p>
-                </div>
               </>
             )}
           </div>
 
-          {/* See More Link (Translated from "Lihat Selengkapnya") */}
           <button
             type="button"
             onClick={() => setShowMoreStats((prev) => !prev)}
@@ -646,9 +769,21 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
       {/* 4. Financial Metrics Section */}
       {(activeTab === "Overall" || activeTab === "Financial Metrics") && (
         <ScrollReveal variant="fade-up" delayMs={160}>
-          <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
-            Financial Metrics
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
+                Financial Metrics
+              </h2>
+              <p className="mt-1 text-[11px] text-zinc-500">
+                Showing {activeBasis.toLowerCase()} figures for FY23–FY25
+              </p>
+            </div>
+            <BasisToggle
+              value={activeBasis}
+              onChange={setActiveBasis}
+              label="Financial metrics basis"
+            />
+          </div>
 
           {/* Statement pill cells — same cell style as About / News */}
           <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -709,10 +844,10 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
                 <tbody>
                   {(
                     activeFinancialStatement === "Profit & Loss"
-                      ? getProfitLossRows(stock)
+                      ? getProfitLossRows(stock, activeBasis)
                       : activeFinancialStatement === "Balance Sheet"
-                        ? getBalanceSheetRows(stock)
-                        : getCashFlowRows(stock)
+                        ? getBalanceSheetRows(stock, activeBasis)
+                        : getCashFlowRows(stock, activeBasis)
                   ).map((r) => (
                     <tr key={r.metric} className="transition-colors">
                       <td className="p-0 text-xs sm:text-[13px]">
@@ -771,117 +906,270 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
         </ScrollReveal>
       )}
 
-      {/* 5. News Section (Translated from "Berita") */}
-      {(activeTab === "Overall" || activeTab === "News") && (
-        <ScrollReveal variant="fade-up" delayMs={180}>
+      {/* 5. Company Documents */}
+      {(activeTab === "Overall" || activeTab === "Documents") && (
+        <ScrollReveal variant="fade-up" delayMs={200}>
           <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
-            News
+            Company Documents
           </h2>
 
-          <div className="mt-5 rounded-xl border border-zinc-200/80 bg-white p-6">
-            <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
-              {/* Left Column of News */}
-              <div className="divide-y divide-zinc-100">
-                {newsColumns.leftCol.map((item) => (
-                  <article
-                    key={item.id}
-                    className="flex items-start gap-4 py-4 first:pt-0 last:pb-0 group cursor-pointer"
-                  >
-                    <div className="flex size-13 shrink-0 items-center justify-center rounded-xl bg-[#FF1F00]">
-                      <span className="text-sm font-black italic tracking-tighter text-white">
-                        {stock.logoText || "ACE"}
-                      </span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="line-clamp-2 text-xs font-medium leading-snug text-zinc-900 group-hover:text-[#2563EB] transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-[11px] text-zinc-500">
-                        {item.date}
-                      </p>
-                    </div>
-                  </article>
-                ))}
+          <div className="mt-5 space-y-5">
+            <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
+              <div className="border-b border-zinc-100 bg-zinc-50/60 px-6 py-4">
+                <p className="text-xs sm:text-sm font-semibold text-zinc-900">
+                  Annual Returns (MGT-7)
+                </p>
               </div>
-
-              {/* Right Column of News */}
-              <div className="divide-y divide-zinc-100 border-t border-zinc-100 mt-4 pt-4 md:border-t-0 md:mt-0 md:pt-0">
-                {newsColumns.rightCol.map((item) => (
-                  <article
-                    key={item.id}
-                    className="flex items-start gap-4 py-4 first:pt-0 last:pb-0 group cursor-pointer"
-                  >
-                    <div className="flex size-13 shrink-0 items-center justify-center rounded-xl bg-[#FF1F00]">
-                      <span className="text-sm font-black italic tracking-tighter text-white">
-                        {stock.logoText || "ACE"}
-                      </span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="line-clamp-2 text-xs font-medium leading-snug text-zinc-900 group-hover:text-[#2563EB] transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-[11px] text-zinc-500">
-                        {item.date}
-                      </p>
-                    </div>
-                  </article>
+              <div className="divide-y divide-zinc-100">
+                {documents.annualReturns.map((doc) => (
+                  <DocumentRow key={doc.id} doc={doc} />
                 ))}
               </div>
             </div>
 
-            {/* See All Link (Translated from "Lihat Semua") */}
-            <button
-              type="button"
-              onClick={() => setShowAllNews((prev) => !prev)}
-              className="mt-6 inline-block text-xs font-medium text-[#2563EB] underline underline-offset-4 hover:text-[#1D4ED8] cursor-pointer"
-            >
-              {showAllNews ? "Show Less" : "See All"}
-            </button>
+            <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 bg-zinc-50/60 px-6 py-4">
+                <p className="text-xs sm:text-sm font-semibold text-zinc-900">
+                  Financial Statements (AOC-4)
+                </p>
+                <BasisToggle
+                  value={docBasis}
+                  onChange={setDocBasis}
+                  label="Financial statements basis"
+                />
+              </div>
+              <div className="divide-y divide-zinc-100">
+                {documents.financialStatements.map((doc) => (
+                  <DocumentRow key={doc.id} doc={doc} />
+                ))}
+              </div>
+            </div>
           </div>
         </ScrollReveal>
       )}
 
-      {/* 6. Documents Section */}
-      {(activeTab === "Overall" || activeTab === "Documents") && (
-        <ScrollReveal variant="fade-up" delayMs={200}>
-          <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
-            Documents
-          </h2>
+      {/* 6. Board of Directors */}
+      {(activeTab === "Overall" || activeTab === "About") && (
+        <ScrollReveal variant="fade-up" delayMs={210}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
+              Board of Directors
+            </h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white px-3 py-1 text-[11px] font-medium text-zinc-600">
+              <Users className="size-3.5" />
+              {stock.boardOfDirectors.length} members
+            </span>
+          </div>
 
-          <div className="mt-5 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
-            {documents.map((doc) => (
-              <div
-                key={doc.id}
-                className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-zinc-50/70"
-              >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-zinc-50 text-zinc-500">
-                  <FileText className="size-4" />
+          <div className="mt-5 rounded-xl border border-zinc-200/80 bg-white p-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {visibleDirectors.map((director, idx) => (
+                <div
+                  key={director.name}
+                  className="flex items-center gap-3 rounded-lg border border-zinc-100 bg-zinc-50/50 p-3"
+                >
+                  <div
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      directorToneClasses[idx % directorToneClasses.length]
+                    }`}
+                  >
+                    {getInitials(director.name)}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs sm:text-sm font-medium text-zinc-900">
+                      {director.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
+                      {director.role}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs sm:text-sm font-medium text-zinc-900">
-                    {doc.name}
-                  </p>
-                  <p className="mt-1 text-[11px] text-zinc-500">{doc.meta}</p>
-                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[11px] text-zinc-500">
+                Showing {visibleDirectors.length} of{" "}
+                {stock.boardOfDirectors.length} members
+              </p>
+              {stock.boardOfDirectors.length > 4 && (
                 <button
                   type="button"
-                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer"
+                  onClick={() => setShowAllDirectors((prev) => !prev)}
+                  className="inline-block text-xs font-medium text-[#2563EB] underline underline-offset-4 hover:text-[#1D4ED8] cursor-pointer"
                 >
-                  <Download className="size-3.5" />
-                  <span className="hidden sm:inline">Download</span>
+                  {showAllDirectors ? "Show less" : "Read more"}
                 </button>
-              </div>
-            ))}
+              )}
+            </div>
           </div>
         </ScrollReveal>
       )}
 
-      {/* 7. Questions & Answers Accordion Section (Translated from "Pertanyaan Jawaban") */}
+      {/* 7. News Section */}
+      {(activeTab === "Overall" || activeTab === "News") && (
+        <ScrollReveal variant="fade-up" delayMs={215}>
+          <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
+            <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 sm:px-6">
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-[#EFF6FF] text-[#2563EB]">
+                  <FileText className="size-4" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-semibold tracking-tight text-zinc-900">
+                    Latest News
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-zinc-500">
+                    Updates related to {stock.name}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full border border-zinc-200/90 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600">
+                {news.length} {news.length === 1 ? "update" : "updates"}
+              </span>
+            </div>
+
+            <div className="px-5 pb-5 sm:px-6">
+              <article className="flex flex-col gap-4 sm:flex-row">
+                <div
+                  className="relative h-40 w-full shrink-0 overflow-hidden rounded-xl sm:h-36 sm:w-48"
+                  style={{
+                    background: isLightLogo
+                      ? "linear-gradient(135deg, #F4F4F5 0%, #D4D4D8 100%)"
+                      : `linear-gradient(135deg, ${stock.logoBg} 0%, #0E171B 100%)`,
+                  }}
+                >
+                  <div className="absolute -right-6 -top-6 size-24 rounded-full bg-white/10" />
+                  <div className="absolute -bottom-8 -left-4 size-28 rounded-full bg-white/10" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span
+                      className={`flex size-16 items-center justify-center rounded-2xl shadow-sm ${
+                        isLightLogo
+                          ? "bg-white text-zinc-800"
+                          : "border border-white/20 bg-white/15 text-white backdrop-blur-sm"
+                      }`}
+                    >
+                      <span className="text-lg font-black tracking-tight">
+                        {stock.logoText || stock.ticker}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
+                    <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#2563EB]">
+                      News
+                    </span>
+                    <span>{featuredNews.date}</span>
+                    <span className="text-zinc-300">•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="size-3" />
+                      {featuredNews.readTime}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-base font-semibold leading-snug tracking-tight text-zinc-900 sm:text-lg">
+                    {featuredNews.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-600 sm:text-sm">
+                    {featuredNews.excerpt}
+                  </p>
+                  <button
+                    type="button"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] transition-colors hover:text-[#1D4ED8] cursor-pointer"
+                  >
+                    Read full story
+                    <ArrowRight className="size-3.5" />
+                  </button>
+                </div>
+              </article>
+
+              {showAllNews && (
+                <div className="mt-5 border-t border-zinc-100 pt-1">
+                  {news.slice(1).map((item) => (
+                    <article
+                      key={item.id}
+                      className="border-b border-zinc-100 py-3 last:border-b-0 last:pb-0"
+                    >
+                      <p className="text-xs font-medium text-zinc-900 sm:text-sm">
+                        {item.title}
+                      </p>
+                      <p className="mt-1 text-[11px] text-zinc-500">
+                        {item.date} • {item.readTime}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-5 flex justify-end border-t border-zinc-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowAllNews((prev) => !prev)}
+                  aria-expanded={showAllNews}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-900 cursor-pointer"
+                >
+                  {showAllNews ? "Show fewer" : "View all news"}
+                  <ArrowRight className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
+      )}
+
+      {/* 8. Frequently Asked Questions */}
       {(activeTab === "Overall" || activeTab === "Q&A") && (
         <ScrollReveal variant="fade-up" delayMs={220}>
           <h2 className="text-xl font-normal tracking-tight text-zinc-900 sm:text-2xl">
-            Questions &amp; Answers
+            Frequently Asked Questions
           </h2>
+          <p className="mt-1 text-xs text-zinc-500">
+            Everything you need to know about investing in {stock.name} (
+            {stock.ticker}).
+          </p>
+
+          <div className="mt-5 overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
+            <dl className="divide-y divide-zinc-100">
+              {[
+                {
+                  label: "Current price",
+                  value: `₹${stock.price.toLocaleString("en-IN")} per share`,
+                },
+                { label: "Minimum order", value: stock.minimumOrder },
+                { label: "Sector", value: stock.companyProfile.sector },
+                { label: "CIN", value: stock.cin },
+                { label: "ISIN", value: stock.companyProfile.isin },
+                { label: "Status", value: stock.status },
+                { label: "Last updated", value: stock.lastUpdated },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="grid grid-cols-[140px_1fr] items-center gap-3 px-6 py-3"
+                >
+                  <dt className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+                    {item.label}
+                  </dt>
+                  <dd
+                    className={`font-medium text-zinc-900 ${
+                      item.label === "CIN" || item.label === "ISIN"
+                        ? "font-mono text-xs sm:text-[13px]"
+                        : "text-xs sm:text-sm"
+                    }`}
+                  >
+                    {item.label === "Status" ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                        <span className="size-1.5 rounded-full bg-emerald-500" />
+                        {item.value}
+                      </span>
+                    ) : (
+                      item.value
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
           <div className="mt-5 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
             {faqs.map((faq) => {
@@ -891,6 +1179,7 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
                   <button
                     type="button"
                     onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                    aria-expanded={isOpen}
                     className="flex w-full items-center justify-between gap-4 py-4.5 text-left text-xs sm:text-sm font-normal text-zinc-900 hover:text-[#2563EB] transition-colors cursor-pointer"
                   >
                     <span>{faq.question}</span>
@@ -909,6 +1198,25 @@ export function StockDetailsSections({ stock }: { stock: StockDetail }) {
                 </div>
               );
             })}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#2563EB]/20 bg-[#EFF6FF]/60 px-6 py-4">
+            <div>
+              <p className="text-xs sm:text-sm font-semibold text-zinc-900">
+                Still have questions about {stock.ticker}?
+              </p>
+              <p className="mt-1 text-[11px] sm:text-xs text-zinc-600">
+                Our support team can help with buying, settlement, and
+                documentation.
+              </p>
+            </div>
+            <Link
+              href={`/support?stock=${encodeURIComponent(stock.ticker)}`}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+            >
+              <Mail className="size-3.5" />
+              Contact Support
+            </Link>
           </div>
         </ScrollReveal>
       )}

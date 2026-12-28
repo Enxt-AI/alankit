@@ -9,6 +9,10 @@ export type StockDetail = {
   isPositive: boolean;
   exchange: string;
   lastUpdated: string;
+  cin: string;
+  status: string;
+  minimumOrder: string;
+  boardOfDirectors: { name: string; role: string }[];
   logoBg: string;
   logoText?: string;
   logoType: "ace" | "adaro" | "arto" | "goto" | "initial";
@@ -37,6 +41,9 @@ export type StockDetail = {
     sharesFloat: string;
     sharesFloatCurrency?: string;
     beta: string;
+    bookValue: string;
+    debtToEquity: string;
+    faceValue: string;
   };
   companyProfile: {
     about: string;
@@ -65,6 +72,17 @@ export const stocksCatalog: StockDetail[] = [
     isPositive: true,
     exchange: "Indian Unlisted / Pre-IPO Market",
     lastUpdated: "Today, 15:30 IST",
+    cin: "L65920MH1994PLC080618",
+    status: "Active",
+    minimumOrder: "1 share",
+    boardOfDirectors: [
+      { name: "N. Chandrasekaran", role: "Chairman" },
+      { name: "Rajiv Sabharwal", role: "Managing Director & CEO" },
+      { name: "Saurabh Agrawal", role: "Non-Executive Director" },
+      { name: "Shikha Sharma", role: "Independent Director" },
+      { name: "R. Gopalakrishnan", role: "Independent Director" },
+      { name: "V. G. Kannan", role: "Independent Director" },
+    ],
     logoBg: "#005BAA",
     logoText: "TATA",
     logoType: "ace",
@@ -92,6 +110,9 @@ export const stocksCatalog: StockDetail[] = [
       sharesFloat: "355.8 Cr",
       sharesFloatCurrency: "INR",
       beta: "0.65",
+      bookValue: "184.2",
+      debtToEquity: "4.18",
+      faceValue: "10",
     },
     companyProfile: {
       about:
@@ -125,6 +146,17 @@ export const stocksCatalog: StockDetail[] = [
     isPositive: true,
     exchange: "Indian Unlisted / Pre-IPO Market",
     lastUpdated: "Today, 15:30 IST",
+    cin: "L67200MH1992PLC067017",
+    status: "Active",
+    minimumOrder: "1 share",
+    boardOfDirectors: [
+      { name: "Girish Chandra Chaturvedi", role: "Chairman" },
+      { name: "Ashishkumar Chauhan", role: "Managing Director & CEO" },
+      { name: "Vikram Limaye", role: "Non-Executive Director" },
+      { name: "Usha Narayanan", role: "Independent Director" },
+      { name: "P. V. Bhaskar", role: "Independent Director" },
+      { name: "A. P. Hota", role: "Independent Director" },
+    ],
     logoBg: "#F4F4F5",
     logoText: "NSE",
     logoType: "adaro",
@@ -152,6 +184,9 @@ export const stocksCatalog: StockDetail[] = [
       sharesFloat: "49.5 Cr",
       sharesFloatCurrency: "INR",
       beta: "0.52",
+      bookValue: "412.6",
+      debtToEquity: "0.00",
+      faceValue: "1",
     },
     companyProfile: {
       about:
@@ -184,6 +219,17 @@ export const stocksCatalog: StockDetail[] = [
     isPositive: true,
     exchange: "Indian Unlisted / Pre-IPO Market",
     lastUpdated: "Today, 15:30 IST",
+    cin: "L65993GJ2007PLC051153",
+    status: "Active",
+    minimumOrder: "1 share",
+    boardOfDirectors: [
+      { name: "Ramesh Ganesan", role: "Managing Director & CEO" },
+      { name: "Sashidhar Jagdishan", role: "Chairman" },
+      { name: "Kaizad Bharucha", role: "Non-Executive Director" },
+      { name: "Bhavesh Zaveri", role: "Non-Executive Director" },
+      { name: "Rosy Kurian", role: "Independent Director" },
+      { name: "S. S. Thakur", role: "Independent Director" },
+    ],
     logoBg: "#F4F4F5",
     logoText: "HDB",
     logoType: "arto",
@@ -211,6 +257,9 @@ export const stocksCatalog: StockDetail[] = [
       sharesFloat: "79.1 Cr",
       sharesFloatCurrency: "INR",
       beta: "0.74",
+      bookValue: "286.4",
+      debtToEquity: "4.85",
+      faceValue: "10",
     },
     companyProfile: {
       about:
@@ -243,6 +292,17 @@ export const stocksCatalog: StockDetail[] = [
     isPositive: true,
     exchange: "NSE / BSE India",
     lastUpdated: "Today, 15:30 IST",
+    cin: "L74999KA2013PLC106823",
+    status: "Active",
+    minimumOrder: "1 share",
+    boardOfDirectors: [
+      { name: "Sriharsha Majety", role: "Managing Director & CEO" },
+      { name: "Nandan Reddy", role: "Whole-time Director" },
+      { name: "Rahul Jaimini", role: "Non-Executive Director" },
+      { name: "Ashish Gupta", role: "Non-Executive Director" },
+      { name: "Lakshmi Narayanan", role: "Independent Director" },
+      { name: "Sahil Barua", role: "Independent Director" },
+    ],
     logoBg: "#F4F4F5",
     logoText: "SWG",
     logoType: "goto",
@@ -270,6 +330,9 @@ export const stocksCatalog: StockDetail[] = [
       sharesFloat: "223.8 Cr",
       sharesFloatCurrency: "INR",
       beta: "0.94",
+      bookValue: "82.6",
+      debtToEquity: "0.08",
+      faceValue: "1",
     },
     companyProfile: {
       about:

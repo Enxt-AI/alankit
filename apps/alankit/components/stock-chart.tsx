@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
-const timeframes = ["1H", "24H", "1W", "1M", "1Y", "3Y"] as const;
+const timeframes = ["Daily", "Weekly", "Monthly", "Yearly", "All"] as const;
 type Timeframe = (typeof timeframes)[number];
 
 const xAxisLabels = [
@@ -40,25 +41,30 @@ type StockChartProps = {
   lastUpdated: string;
   currentPrice: number;
   baseSeries: number[];
+  changeAmount: string;
+  changePercent: string;
+  isPositive: boolean;
 };
 
 export function StockChart({
   lastUpdated,
   currentPrice,
   baseSeries,
+  changeAmount,
+  changePercent,
+  isPositive,
 }: StockChartProps) {
-  const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>("1M");
+  const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>("Monthly");
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   // Generate timeframe-specific variations while ending at currentPrice
   const activeSeries = useMemo(() => {
     const multipliers: Record<Timeframe, number> = {
-      "1H": 0.25,
-      "24H": 0.45,
-      "1W": 0.7,
-      "1M": 1,
-      "1Y": 1.35,
-      "3Y": 1.65,
+      Daily: 0.25,
+      Weekly: 0.5,
+      Monthly: 1,
+      Yearly: 1.35,
+      All: 1.65,
     };
     const mult = multipliers[selectedTimeframe];
     const lastVal = baseSeries[baseSeries.length - 1] || currentPrice;
@@ -126,6 +132,20 @@ export function StockChart({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs text-zinc-500">{lastUpdated}</span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              isPositive
+                ? "bg-emerald-50 text-[#059669]"
+                : "bg-rose-50 text-[#DC2626]"
+            }`}
+          >
+            {isPositive ? (
+              <ArrowUpRight className="size-3" />
+            ) : (
+              <ArrowDownRight className="size-3" />
+            )}
+            {changeAmount} ({changePercent})
+          </span>
         </div>
 
         {/* Timeframe Selector Pills */}
