@@ -11,6 +11,7 @@ type StockPreviewCardProps = {
   name: string;
   price: string;
   change: string;
+  isPositive?: boolean;
   logo: ReactNode;
 };
 
@@ -20,6 +21,7 @@ export function StockPreviewCard({
   name,
   price,
   change,
+  isPositive = true,
   logo,
 }: StockPreviewCardProps) {
   return (
@@ -54,7 +56,11 @@ export function StockPreviewCard({
           <span className="text-xs font-medium text-zinc-900 sm:text-sm">
             {price}
           </span>
-          <span className="inline-flex items-center rounded bg-[#4D9A78] px-1 py-0.5 text-[10px] font-medium text-white sm:px-1.5 sm:text-xs">
+          <span
+            className={`inline-flex items-center rounded px-1 py-0.5 text-[10px] font-medium text-white sm:px-1.5 sm:text-xs ${
+              isPositive ? "bg-[#4D9A78]" : "bg-[#C8524B]"
+            }`}
+          >
             {change}
           </span>
         </div>

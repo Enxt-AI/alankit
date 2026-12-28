@@ -9,16 +9,16 @@ const READ_STORAGE_KEY = "alankit-read-notifications";
 
 const notifications = [
   {
-    id: "order-tatacap",
-    title: "Your Tata Capital order is complete",
+    id: "order-cial",
+    title: "Your CIAL order is complete",
     message: "Your shares have been credited to your Demat account.",
     time: "02 Nov 2026",
     type: "order",
     href: "/dashboard",
   },
   {
-    id: "order-nse",
-    title: "Your NSE India order is complete",
+    id: "order-msei",
+    title: "Your MSEI order is complete",
     message: "Your shares have been credited to your Demat account.",
     time: "24 Oct 2026",
     type: "order",

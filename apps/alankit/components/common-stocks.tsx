@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { StockLogo } from "@/components/stock-logo";
+import { FEATURED_STOCKS, type FeaturedStock } from "@/lib/featured-stocks";
 
 const filterTabs = [
   "Overview",
@@ -17,157 +19,9 @@ const filterTabs = [
   "Cash Flow",
 ];
 
-type CommonStockRow = {
-  id: string;
-  ticker: string;
-  name: string;
-  price: string;
-  change: string;
-  isPositive: boolean;
-  volume: string;
-  relVolume: string;
-  marketCap: string;
-  dividendYield: string;
-  sector: string;
-  logo: ReactNode;
-};
+type CommonStockRow = FeaturedStock;
 
-const commonStocksData: CommonStockRow[] = [
-  {
-    id: "tatacap",
-    ticker: "TATACAP",
-    name: "TATA CAPITAL LIMITED",
-    price: "₹950",
-    change: "+2.15%",
-    isPositive: true,
-    volume: "1.42M",
-    relVolume: "1.18",
-    marketCap: "₹3.38L Cr",
-    dividendYield: "0.42%",
-    sector: "Finance",
-    logo: (
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#005BAA]">
-        <span className="text-[8px] font-extrabold tracking-tighter text-white">
-          TATA
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "nse",
-    ticker: "NSE",
-    name: "NATIONAL STOCK EXCHANGE INDIA",
-    price: "₹6250",
-    change: "+1.85%",
-    isPositive: true,
-    volume: "840.5K",
-    relVolume: "1.34",
-    marketCap: "₹3.09L Cr",
-    dividendYield: "1.28%",
-    sector: "Finance",
-    logo: (
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#F5F5FA]">
-        <span className="text-[8px] font-extrabold text-[#EA580C]">NSE</span>
-      </div>
-    ),
-  },
-  {
-    id: "hdbfin",
-    ticker: "HDBFIN",
-    name: "HDB FINANCIAL SERVICES LTD",
-    price: "₹1180",
-    change: "+3.42%",
-    isPositive: true,
-    volume: "920.0K",
-    relVolume: "1.12",
-    marketCap: "₹93,450 Cr",
-    dividendYield: "0.25%",
-    sector: "Finance",
-    logo: (
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#004C8F]">
-        <span className="text-[8px] font-extrabold tracking-tighter text-white">
-          HDB
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "nsdl",
-    ticker: "NSDL",
-    name: "NATIONAL SECURITIES DEPOSITORY",
-    price: "₹1280",
-    change: "+1.59%",
-    isPositive: true,
-    volume: "520.4K",
-    relVolume: "1.14",
-    marketCap: "₹25,600 Cr",
-    dividendYield: "0.78%",
-    sector: "Finance",
-    logo: (
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#1E2A4A]">
-        <span className="text-[7px] font-extrabold tracking-tighter text-white">
-          NSDL
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "boat",
-    ticker: "BOAT",
-    name: "IMAGINE MARKETING LTD (BOAT)",
-    price: "₹1450",
-    change: "+2.84%",
-    isPositive: true,
-    volume: "410.0K",
-    relVolume: "1.22",
-    marketCap: "₹13,920 Cr",
-    dividendYield: "0.00%",
-    sector: "Consumer Durables",
-    logo: (
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#E11D48]">
-        <span className="text-[8px] font-black tracking-tighter text-white">
-          boAt
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "csk",
-    ticker: "CSK",
-    name: "CHENNAI SUPER KINGS CRICKET LTD",
-    price: "₹215",
-    change: "+4.88%",
-    isPositive: true,
-    volume: "680.2K",
-    relVolume: "1.45",
-    marketCap: "₹6,625 Cr",
-    dividendYield: "0.46%",
-    sector: "Sports & Media",
-    logo: (
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FACC15]">
-        <span className="text-[8px] font-black text-[#1E3A8A]">CSK</span>
-      </div>
-    ),
-  },
-  {
-    id: "cial",
-    ticker: "CIAL",
-    name: "COCHIN INTERNATIONAL AIRPORT",
-    price: "₹485",
-    change: "+1.25%",
-    isPositive: true,
-    volume: "310.2K",
-    relVolume: "0.95",
-    marketCap: "₹18,550 Cr",
-    dividendYield: "2.88%",
-    sector: "Infrastructure",
-    logo: (
-      <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-100">
-        <span className="text-[8px] font-extrabold text-[#0284C7]">CIAL</span>
-      </div>
-    ),
-  },
-];
+const commonStocksData: CommonStockRow[] = FEATURED_STOCKS;
 
 export function CommonStocks() {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -338,7 +192,7 @@ export function CommonStocks() {
                           href={`/stocks/${row.id}`}
                           className="flex items-center gap-3 group"
                         >
-                          {row.logo}
+                          <StockLogo stock={row} size="xs" />
                           <span className="inline-flex items-center rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 group-hover:bg-blue-50 group-hover:text-[#2563EB] transition-colors">
                             {row.ticker}
                           </span>

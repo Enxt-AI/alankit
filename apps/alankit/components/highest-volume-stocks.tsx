@@ -1,198 +1,13 @@
-import type { ReactNode } from "react";
 import SpotlightCard from "@/components/SpotlightCard";
 import { STOCK_SPOTLIGHT_PROPS, StockPreview } from "@/components/stock-preview";
+import { StockLogo } from "@/components/stock-logo";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { FEATURED_STOCKS, type FeaturedStock } from "@/lib/featured-stocks";
 
-type VolumeStockItem = {
-  id: string;
-  name: string;
-  ticker: string;
-  price: string;
-  change: string;
-  isPositive: boolean;
-  logo: ReactNode;
-};
-
-const volumeColumns: VolumeStockItem[][] = [
-  // Column 1
-  [
-    {
-      id: "reliance",
-      name: "RELIANCE RETAIL VENTURES LTD",
-      ticker: "RELIANCE",
-      price: "₹2890",
-      change: "+1.14%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#0F3D3E]">
-          <span className="text-[10px] font-extrabold tracking-tight text-[#FBBF24]">
-            RIL
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "hdfcbank",
-      name: "HDFC BANK LIMITED",
-      ticker: "HDFCBANK",
-      price: "₹1745",
-      change: "+0.82%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#004C8F]">
-          <div className="flex h-5 w-5 items-center justify-center rounded-[3px] border-[1.5px] border-[#ED232A] text-[8px] font-extrabold text-white">
-            H
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "tcs",
-      name: "TATA CONSULTANCY SERVICES...",
-      ticker: "TCS",
-      price: "₹4120",
-      change: "-0.45%",
-      isPositive: false,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#5850EC]/10">
-          <span className="text-[10px] font-extrabold tracking-tight text-[#5850EC]">
-            TCS
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "infy",
-      name: "INFOSYS LIMITED",
-      ticker: "INFY",
-      price: "₹1890",
-      change: "+1.48%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#007CC3]">
-          <span className="text-[10px] font-bold tracking-tight text-white">
-            Infy
-          </span>
-        </div>
-      ),
-    },
-  ],
-
-  // Column 2
-  [
-    {
-      id: "icicibank",
-      name: "ICICI BANK LIMITED",
-      ticker: "ICICIBANK",
-      price: "₹1285",
-      change: "+0.95%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#F37021]">
-          <span className="text-[9px] font-extrabold tracking-tight text-white">
-            ICICI
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "bhartiartl",
-      name: "BHARTI AIRTEL LIMITED",
-      ticker: "BHARTIARTL",
-      price: "₹1640",
-      change: "+1.62%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E40000]">
-          <span className="text-[10px] font-extrabold text-white">airtel</span>
-        </div>
-      ),
-    },
-    {
-      id: "sbin",
-      name: "STATE BANK OF INDIA",
-      ticker: "SBIN",
-      price: "₹845",
-      change: "-0.64%",
-      isPositive: false,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#280071]">
-          <span className="text-[10px] font-extrabold text-[#00B5EF]">SBI</span>
-        </div>
-      ),
-    },
-    {
-      id: "bajfinance",
-      name: "BAJAJ FINANCE LIMITED",
-      ticker: "BAJFINANCE",
-      price: "₹7120",
-      change: "-0.88%",
-      isPositive: false,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#0066B2]">
-          <span className="text-[10px] font-extrabold text-white">BAJAJ</span>
-        </div>
-      ),
-    },
-  ],
-
-  // Column 3
-  [
-    {
-      id: "nsdl",
-      name: "NATIONAL SECURITIES DEPOS...",
-      ticker: "NSDL",
-      price: "₹1280",
-      change: "+1.59%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1E2A4A]">
-          <span className="text-[9px] font-extrabold text-white">NSDL</span>
-        </div>
-      ),
-    },
-    {
-      id: "boat",
-      name: "IMAGINE MARKETING (BOAT)",
-      ticker: "BOAT",
-      price: "₹1450",
-      change: "+2.84%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E11D48]">
-          <span className="text-[10px] font-black tracking-tight text-white">
-            boAt
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "lt",
-      name: "LARSEN & TOUBRO LIMITED",
-      ticker: "LT",
-      price: "₹3580",
-      change: "+1.32%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#F5F5FA]">
-          <span className="text-xs font-bold text-[#5850EC]">L&amp;T</span>
-        </div>
-      ),
-    },
-    {
-      id: "itc",
-      name: "ITC LIMITED",
-      ticker: "ITC",
-      price: "₹495",
-      change: "+0.51%",
-      isPositive: true,
-      logo: (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#F5F5FA]">
-          <span className="text-xs font-bold text-[#5850EC]">ITC</span>
-        </div>
-      ),
-    },
-  ],
+const volumeColumns: FeaturedStock[][] = [
+  [FEATURED_STOCKS[0], FEATURED_STOCKS[1]],
+  [FEATURED_STOCKS[2], FEATURED_STOCKS[3]],
+  [FEATURED_STOCKS[4]],
 ];
 
 export function HighestVolumeStocks() {
@@ -224,7 +39,7 @@ export function HighestVolumeStocks() {
                   price={stock.price}
                   change={stock.change}
                   isPositive={stock.isPositive}
-                  logo={stock.logo}
+                  logo={<StockLogo stock={stock} size="lg" />}
                   triggerClassName="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
                 >
                   <SpotlightCard
@@ -233,7 +48,7 @@ export function HighestVolumeStocks() {
                   >
                     {/* Left: Logo + Company Name & Ticker */}
                     <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-                      {stock.logo}
+                      <StockLogo stock={stock} size="lg" />
                       <div className="min-w-0">
                         <p className="truncate text-xs sm:text-sm font-normal text-zinc-900 leading-tight">
                           {stock.name}

@@ -20,6 +20,7 @@ import {
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FEATURED_STOCKS } from "@/lib/featured-stocks";
 
 export type PopupAlertOptions = {
   code?: "404" | "503" | "500" | "INFO" | "AUTH";
@@ -302,20 +303,15 @@ export function StatusPageView({
             Popular Stocks
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            {[
-              { ticker: "TATACAP", name: "Tata Capital", href: "/stocks/tatacap" },
-              { ticker: "NSE", name: "NSE India", href: "/stocks/nse" },
-              { ticker: "HDBFIN", name: "HDB Financial", href: "/stocks/hdbfin" },
-              { ticker: "SWIGGY", name: "Swiggy", href: "/stocks/swiggy" },
-            ].map((item) => (
+            {FEATURED_STOCKS.map((item) => (
               <Link
                 key={item.ticker}
-                href={item.href}
+                href={`/stocks/${item.id}`}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-3 py-1.5 text-xs text-zinc-700 transition-colors hover:border-blue-200 hover:bg-blue-50/50 hover:text-[#2563EB]"
               >
                 <span className="font-semibold">{item.ticker}</span>
                 <span className="text-zinc-400">•</span>
-                <span>{item.name}</span>
+                <span>{item.shortName}</span>
               </Link>
             ))}
           </div>

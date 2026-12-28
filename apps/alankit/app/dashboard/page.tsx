@@ -70,160 +70,197 @@ type DashboardStock = {
 
 const dashboardStocks: DashboardStock[] = [
   {
-    id: "tatacap",
-    ticker: "TATACAP",
-    name: "Tata Capital",
-    sector: "Financial Services",
+    id: "cial",
+    ticker: "CIAL",
+    name: "Cochin International Airport",
+    sector: "Infrastructure",
     marketType: "Unlisted",
-    price: "₹950.45",
-    numericPrice: 950.45,
-    changePct: "14%",
+    price: "₹440.00",
+    numericPrice: 440,
+    changePct: "1.25%",
     isPositive: true,
-    overnightPrice: "₹964.85",
-    overnightChange: "₹14.40",
-    marketCap: "₹3.38L Cr",
-    volume24h: "₹66.6Cr",
-    volumeChange: "14%",
-    peRatio: "28.5",
-    high52w: "₹1,098.23",
-    low52w: "₹724.17",
+    overnightPrice: "₹445.40",
+    overnightChange: "+₹5.40",
+    marketCap: "₹21,042 Cr",
+    volume24h: "310.2K",
+    volumeChange: "0.95x",
+    peRatio: "43.0",
+    high52w: "₹468.00",
+    low52w: "₹372.00",
     riskLevel: "Low Risk",
     riskPositionPct: 24,
     position: {
       totalShares: 200,
-      avgBuyPrice: "₹820.00",
-      totalInvested: "₹1,64,000",
-      currentValue: "₹1,90,090",
-      profitLoss: "+₹26,090",
-      profitPct: "15.9%",
+      avgBuyPrice: "₹400.00",
+      totalInvested: "₹80,000",
+      currentValue: "₹88,000",
+      profitLoss: "+₹8,000",
+      profitPct: "10.0%",
     },
     chartPoints: [
-      176, 176, 184, 184, 196, 196, 186, 186, 200, 200, 215, 222, 195, 195,
-      170, 196, 178, 210, 210, 222, 212, 212, 238, 238, 226, 215, 228, 228,
-      244, 244, 255, 258,
+      372, 375, 380, 378, 384, 388, 386, 392, 396, 394, 400, 404, 402, 408,
+      412, 410, 416, 420, 418, 424, 428, 426, 432, 436, 434, 438, 442, 440,
     ],
     sparkline:
       "M0 26 L14 22 L28 24 L42 17 L56 19 L70 13 L84 16 L98 9 L112 11 L132 4",
-    logoBg: "#EFF6FF",
-    logoText: "T",
-    logoColor: "#2563EB",
+    logoBg: "#0369A1",
+    logoText: "CIAL",
+    logoColor: "#FFFFFF",
   },
   {
-    id: "nse",
-    ticker: "NSE",
-    name: "NSE India",
-    sector: "Capital Markets",
+    id: "msei",
+    ticker: "MSEI",
+    name: "Metropolitan Stock Exchange",
+    sector: "Finance",
     marketType: "Unlisted",
-    price: "₹6,250.00",
-    numericPrice: 6250,
-    changePct: "18.4%",
+    price: "₹6.85",
+    numericPrice: 6.85,
+    changePct: "1.48%",
     isPositive: true,
-    overnightPrice: "₹6,310.50",
-    overnightChange: "₹60.50",
-    marketCap: "₹3.09L Cr",
-    volume24h: "₹142.8Cr",
-    volumeChange: "9.2%",
-    peRatio: "37.2",
-    high52w: "₹6,480.00",
-    low52w: "₹4,120.00",
-    riskLevel: "Low Risk",
-    riskPositionPct: 18,
-    position: {
-      totalShares: 50,
-      avgBuyPrice: "₹5,400.00",
-      totalInvested: "₹2,70,000",
-      currentValue: "₹3,12,500",
-      profitLoss: "+₹42,500",
-      profitPct: "15.7%",
-    },
-    chartPoints: [
-      165, 170, 175, 172, 182, 188, 185, 194, 198, 204, 210, 208, 216, 220,
-      214, 222, 228, 225, 232, 236, 230, 238, 242, 240, 246, 250, 248, 252,
-      255, 256, 257, 258,
-    ],
-    sparkline:
-      "M0 28 L12 22 L24 25 L36 16 L48 20 L60 12 L72 18 L84 10 L96 14 L108 6 L120 12 L132 4",
-    logoBg: "#FFF7ED",
-    logoText: "N",
-    logoColor: "#EA580C",
-  },
-  {
-    id: "hdbfin",
-    ticker: "HDBFIN",
-    name: "HDB Financial",
-    sector: "Financial Services",
-    marketType: "Unlisted",
-    price: "₹1,180.20",
-    numericPrice: 1180.2,
-    changePct: "11.2%",
-    isPositive: true,
-    overnightPrice: "₹1,195.00",
-    overnightChange: "₹14.80",
-    marketCap: "₹93,450 Cr",
-    volume24h: "₹48.2Cr",
-    volumeChange: "6.4%",
-    peRatio: "34.8",
-    high52w: "₹1,260.00",
-    low52w: "₹890.00",
-    riskLevel: "Low Risk",
-    riskPositionPct: 28,
-    position: {
-      totalShares: 150,
-      avgBuyPrice: "₹1,040.00",
-      totalInvested: "₹1,56,000",
-      currentValue: "₹1,77,030",
-      profitLoss: "+₹21,030",
-      profitPct: "13.5%",
-    },
-    chartPoints: [
-      180, 178, 185, 190, 188, 195, 202, 198, 205, 212, 208, 215, 210, 204,
-      212, 218, 224, 220, 228, 234, 230, 236, 240, 238, 244, 248, 245, 250,
-      252, 254, 256, 258,
-    ],
-    sparkline:
-      "M0 25 L16 21 L32 23 L48 16 L64 18 L80 12 L96 14 L112 8 L132 5",
-    logoBg: "#EFF6FF",
-    logoText: "H",
-    logoColor: "#1D4ED8",
-  },
-  {
-    id: "swiggy",
-    ticker: "SWIGGY",
-    name: "Swiggy",
-    sector: "Consumer Tech",
-    marketType: "Listed",
-    price: "₹460.80",
-    numericPrice: 460.8,
-    changePct: "9.4%",
-    isPositive: true,
-    overnightPrice: "₹468.10",
-    overnightChange: "₹7.30",
-    marketCap: "₹1.03L Cr",
-    volume24h: "₹94.5Cr",
-    volumeChange: "11%",
-    peRatio: "44.2",
-    high52w: "₹518.00",
-    low52w: "₹345.00",
+    overnightPrice: "₹6.95",
+    overnightChange: "+₹0.10",
+    marketCap: "₹753 Cr",
+    volume24h: "1.8M",
+    volumeChange: "1.24x",
+    peRatio: "—",
+    high52w: "₹8.00",
+    low52w: "₹3.00",
     riskLevel: "Medium Risk",
     riskPositionPct: 44,
     position: {
-      totalShares: 300,
-      avgBuyPrice: "₹390.00",
-      totalInvested: "₹1,17,000",
-      currentValue: "₹1,38,240",
-      profitLoss: "+₹21,240",
+      totalShares: 5000,
+      avgBuyPrice: "₹5.80",
+      totalInvested: "₹29,000",
+      currentValue: "₹34,250",
+      profitLoss: "+₹5,250",
       profitPct: "18.1%",
     },
     chartPoints: [
-      168, 174, 170, 180, 186, 178, 190, 196, 205, 198, 188, 196, 208, 214,
-      206, 218, 224, 216, 228, 235, 229, 238, 242, 236, 244, 249, 246, 251,
-      253, 255, 256, 258,
+      3.2, 3.4, 3.3, 3.6, 3.8, 3.7, 4.0, 4.2, 4.1, 4.4, 4.6, 4.5, 4.8,
+      5.0, 4.9, 5.2, 5.4, 5.3, 5.6, 5.8, 5.7, 6.0, 6.2, 6.1, 6.4, 6.5, 6.6,
+      6.85,
+    ],
+    sparkline:
+      "M0 28 L12 22 L24 25 L36 16 L48 20 L60 12 L72 18 L84 10 L96 14 L108 6 L120 12 L132 4",
+    logoBg: "#1E3A8A",
+    logoText: "MSEI",
+    logoColor: "#FFFFFF",
+  },
+  {
+    id: "ncdex",
+    ticker: "NCDEX",
+    name: "NCDEX Limited",
+    sector: "Finance",
+    marketType: "Unlisted",
+    price: "₹284.00",
+    numericPrice: 284,
+    changePct: "1.39%",
+    isPositive: false,
+    overnightPrice: "₹280.00",
+    overnightChange: "-₹4.00",
+    marketCap: "₹2,547 Cr",
+    volume24h: "520.4K",
+    volumeChange: "1.12x",
+    peRatio: "9.7",
+    high52w: "₹340.00",
+    low52w: "₹260.00",
+    riskLevel: "Low Risk",
+    riskPositionPct: 30,
+    position: {
+      totalShares: 100,
+      avgBuyPrice: "₹300.00",
+      totalInvested: "₹30,000",
+      currentValue: "₹28,400",
+      profitLoss: "-₹1,600",
+      profitPct: "-5.3%",
+    },
+    chartPoints: [
+      332, 328, 330, 324, 326, 320, 322, 316, 318, 312, 314, 308, 310, 304,
+      306, 300, 302, 297, 299, 294, 296, 291, 293, 288, 290, 286, 289, 284,
+    ],
+    sparkline:
+      "M0 8 L14 6 L28 18 L42 14 L56 24 L70 16 L84 22 L98 20 L112 26 L126 19 L132 24",
+    logoBg: "#0F766E",
+    logoText: "NCDEX",
+    logoColor: "#FFFFFF",
+  },
+  {
+    id: "polymatech",
+    ticker: "POLYMA",
+    name: "Polymatech Electronics",
+    sector: "Semiconductors",
+    marketType: "Unlisted",
+    price: "₹36.50",
+    numericPrice: 36.5,
+    changePct: "1.39%",
+    isPositive: true,
+    overnightPrice: "₹37.00",
+    overnightChange: "+₹0.50",
+    marketCap: "₹1,454 Cr",
+    volume24h: "740.0K",
+    volumeChange: "1.74x",
+    peRatio: "15.2",
+    high52w: "₹42.00",
+    low52w: "₹24.00",
+    riskLevel: "Medium Risk",
+    riskPositionPct: 48,
+    position: {
+      totalShares: 1000,
+      avgBuyPrice: "₹32.00",
+      totalInvested: "₹32,000",
+      currentValue: "₹36,500",
+      profitLoss: "+₹4,500",
+      profitPct: "14.1%",
+    },
+    chartPoints: [
+      24, 25, 26, 25.5, 27, 28, 27.5, 29, 30, 29.5, 31, 32, 31.5, 33, 34,
+      33.5, 35, 34.5, 35.5, 35, 36, 35.5, 36.5, 36.8, 36.2, 36.6, 36.4,
+      36.5,
+    ],
+    sparkline:
+      "M0 25 L16 21 L32 23 L48 16 L64 18 L80 12 L96 14 L112 8 L132 5",
+    logoBg: "#4338CA",
+    logoText: "P",
+    logoColor: "#FFFFFF",
+  },
+  {
+    id: "zepto",
+    ticker: "ZEPTO",
+    name: "Zepto Commerce",
+    sector: "Quick Commerce",
+    marketType: "Unlisted",
+    price: "₹26.50",
+    numericPrice: 26.5,
+    changePct: "3.64%",
+    isPositive: false,
+    overnightPrice: "₹25.50",
+    overnightChange: "-₹1.00",
+    marketCap: "₹2.65 Cr",
+    volume24h: "2.4M",
+    volumeChange: "1.36x",
+    peRatio: "—",
+    high52w: "₹34.00",
+    low52w: "₹22.00",
+    riskLevel: "Medium Risk",
+    riskPositionPct: 58,
+    position: {
+      totalShares: 500,
+      avgBuyPrice: "₹30.00",
+      totalInvested: "₹15,000",
+      currentValue: "₹13,250",
+      profitLoss: "-₹1,750",
+      profitPct: "-11.7%",
+    },
+    chartPoints: [
+      34, 33.5, 33, 32.5, 32, 31.5, 31, 30.5, 30, 29.5, 29, 28.5, 28, 27.5,
+      27, 27.3, 27.8, 27.2, 27.6, 27, 27.4, 26.8, 27.1, 26.6, 26.9, 26.7,
+      26.5,
     ],
     sparkline:
       "M0 24 L15 18 L30 22 L45 14 L60 19 L75 9 L90 16 L105 12 L120 15 L132 6",
-    logoBg: "#FFF7ED",
-    logoText: "S",
-    logoColor: "#F97316",
+    logoBg: "#7C3AED",
+    logoText: "Z",
+    logoColor: "#FFFFFF",
   },
 ];
 
@@ -238,100 +275,63 @@ type RecommendationCard = {
   logo: React.ReactNode;
 };
 
-const youMayAlsoLike: RecommendationCard[] = [
-  {
-    id: "nse",
-    name: "NSE India",
-    sector: "Capital Markets",
-    price: "₹6,250.0",
-    change: "1.85%",
-    isPositive: true,
-    sparkline:
-      "M0 28 L12 22 L24 25 L36 16 L48 20 L60 12 L72 18 L84 10 L96 14 L108 6 L120 12 L132 4",
-    logo: (
-      <div className="flex size-7 items-center justify-center rounded-full bg-orange-50 text-[10px] font-bold text-orange-600">
-        N
-      </div>
-    ),
-  },
-  {
-    id: "tcs",
-    name: "TCS Ltd",
-    sector: "Technology",
-    price: "₹4,120.0",
-    change: "0.84%",
-    isPositive: false,
-    sparkline:
-      "M0 8 L14 6 L28 18 L42 14 L56 24 L70 16 L84 22 L98 20 L112 26 L126 19 L132 24",
-    logo: (
-      <div className="flex size-7 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-600">
-        T
-      </div>
-    ),
-  },
-  {
-    id: "hdbfin",
-    name: "HDB Fin",
-    sector: "Finance",
-    price: "₹1,180.2",
-    change: "0.27%",
-    isPositive: false,
-    sparkline:
-      "M0 6 L16 14 L32 10 L48 20 L64 18 L80 25 L96 21 L112 27 L132 24",
-    logo: (
-      <div className="flex size-7 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-600">
-        H
-      </div>
-    ),
-  },
-  {
-    id: "swiggy",
-    name: "Swiggy",
-    sector: "Consumer",
-    price: "₹460.80",
-    change: "1.24%",
-    isPositive: true,
-    sparkline:
-      "M0 24 L15 18 L30 22 L45 14 L60 19 L75 9 L90 16 L105 12 L120 15 L132 6",
-    logo: (
-      <div className="flex size-7 items-center justify-center rounded-full bg-amber-50 text-[10px] font-bold text-amber-600">
-        S
-      </div>
-    ),
-  },
+const recommendationSparklines = [
+  "M0 28 L12 22 L24 25 L36 16 L48 20 L60 12 L72 18 L84 10 L96 14 L108 6 L120 12 L132 4",
+  "M0 8 L14 6 L28 18 L42 14 L56 24 L70 16 L84 22 L98 20 L112 26 L126 19 L132 24",
+  "M0 6 L16 14 L32 10 L48 20 L64 18 L80 25 L96 21 L112 27 L132 24",
+  "M0 24 L15 18 L30 22 L45 14 L60 19 L75 9 L90 16 L105 12 L120 15 L132 6",
+  "M0 10 L14 14 L28 8 L42 18 L56 12 L70 20 L84 15 L98 24 L112 18 L132 22",
 ];
+
+const youMayAlsoLike: RecommendationCard[] = dashboardStocks.map((stock, index) => ({
+  id: stock.id,
+  name: stock.ticker,
+  sector: stock.sector,
+  price: stock.price,
+  change: stock.changePct,
+  isPositive: stock.isPositive,
+  sparkline: recommendationSparklines[index] ?? recommendationSparklines[0],
+  logo: (
+    <span
+      className="flex size-7 shrink-0 items-center justify-center rounded-full text-[8px] font-bold text-white"
+      style={{ backgroundColor: stock.logoBg }}
+    >
+      {stock.logoText}
+    </span>
+  ),
+}));
 
 const recentTransactions = [
   {
     id: "TXN-98412",
-    stockId: "tatacap",
-    stockName: "Tata Capital",
+    stockId: "cial",
+    stockName: "Cochin International Airport",
     type: "BUY",
-    shares: 50,
-    price: "₹945.00",
-    amount: "₹47,250",
+    shares: 100,
+    price: "₹420.00",
+    amount: "₹42,000",
     date: "02 Nov 2026",
     status: "Credited to Demat",
   },
   {
     id: "TXN-98104",
-    stockId: "nse",
-    stockName: "NSE India",
+    stockId: "msei",
+    stockName: "Metropolitan Stock Exchange",
     type: "BUY",
-    shares: 20,
-    price: "₹6,100.00",
-    amount: "₹1,22,000",
+    shares: 5000,
+    price: "₹6.20",
+    amount: "₹31,000",
     date: "24 Oct 2026",
     status: "Credited to Demat",
   },
   {
     id: "TXN-97689",
-    stockId: "hdbfin",
-    stockName: "HDB Financial",
+    stockId: "polymatech",
+    stockName: "Polymatech Electronics",
     type: "BUY",
-    shares: 150,
-    price: "₹1,040.00",
-    amount: "₹1,56,000",
+    shares: 1000,
+    price: "₹33.50",
+    amount: "₹33,500",
     date: "11 Oct 2026",
     status: "Credited to Demat",
   },
@@ -369,9 +369,9 @@ function DashboardPortfolio() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-zinc-200/80 bg-white p-4"><p className="text-xs font-medium text-zinc-400">Portfolio value</p><p className="mt-2 text-xl font-bold text-zinc-900">₹8,17,860</p><p className="mt-1 text-[11px] text-zinc-400">Across {dashboardStocks.length} active holdings</p></div>
-        <div className="rounded-xl border border-zinc-200/80 bg-white p-4"><p className="text-xs font-medium text-zinc-400">Total invested</p><p className="mt-2 text-xl font-bold text-zinc-900">₹7,07,000</p><p className="mt-1 text-[11px] text-zinc-400">Cost basis of your positions</p></div>
-        <div className="rounded-xl border border-zinc-200/80 bg-white p-4"><p className="text-xs font-medium text-zinc-400">Total profit / loss</p><p className="mt-2 text-xl font-bold text-emerald-600">+₹1,10,860</p><p className="mt-1 text-[11px] text-emerald-600">▲ 15.68% overall</p></div>
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-4"><p className="text-xs font-medium text-zinc-400">Portfolio value</p><p className="mt-2 text-xl font-bold text-zinc-900">₹2,00,400</p><p className="mt-1 text-[11px] text-zinc-400">Across {dashboardStocks.length} active holdings</p></div>
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-4"><p className="text-xs font-medium text-zinc-400">Total invested</p><p className="mt-2 text-xl font-bold text-zinc-900">₹1,86,000</p><p className="mt-1 text-[11px] text-zinc-400">Cost basis of your positions</p></div>
+        <div className="rounded-xl border border-zinc-200/80 bg-white p-4"><p className="text-xs font-medium text-zinc-400">Total profit / loss</p><p className="mt-2 text-xl font-bold text-emerald-600">+₹14,400</p><p className="mt-1 text-[11px] text-emerald-600">▲ 7.74% overall</p></div>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white">
@@ -1009,8 +1009,8 @@ function DashboardView() {
                   <div>
                     <p className="text-xs font-medium text-zinc-400">Portfolio performance</p>
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
-                      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">₹8,17,860</h1>
-                      <span className="text-xs font-semibold text-emerald-600">▲ 15.68%</span>
+                      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">₹2,00,400</h1>
+                      <span className="text-xs font-semibold text-emerald-600">▲ 7.74%</span>
                     </div>
                     <p className="mt-1 text-[11px] text-zinc-400">Portfolio value over time</p>
                   </div>

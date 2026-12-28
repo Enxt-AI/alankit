@@ -119,10 +119,18 @@ function StockAvatar({ stock }: { stock: StockDetail }) {
     );
   }
 
+  const label = stock.logoText || stock.initial || stock.ticker.charAt(0);
   return (
-    <div className="flex size-20 sm:size-22 items-center justify-center rounded-full bg-[#2563EB] ring-4 ring-white shadow-sm">
-      <span className="text-2xl font-bold text-white">
-        {stock.initial || stock.ticker.charAt(0)}
+    <div
+      className="flex size-20 sm:size-22 items-center justify-center rounded-full ring-4 ring-white shadow-sm"
+      style={{ backgroundColor: stock.logoBg }}
+    >
+      <span
+        className={`${
+          label.length > 2 ? "text-base sm:text-lg" : "text-2xl"
+        } font-extrabold tracking-tight text-white`}
+      >
+        {label}
       </span>
     </div>
   );
@@ -267,7 +275,7 @@ async function StockDetailsContent({
 
           {/* Related Stocks Card */}
           <ScrollReveal variant="fade-left" delayMs={360}>
-            <RelatedStocksCard />
+            <RelatedStocksCard currentStockId={stock.id} />
           </ScrollReveal>
 
           {/* Margin Charts — right side vertical */}

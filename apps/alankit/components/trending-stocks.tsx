@@ -1,81 +1,7 @@
-import type { ReactNode } from "react";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { StockPreviewCard } from "@/components/stock-preview-card";
-
-type StockItem = {
-  id: string;
-  ticker: string;
-  name: string;
-  price: string;
-  change: string;
-  logo: ReactNode;
-};
-
-const trendingStocks: StockItem[] = [
-  {
-    id: "tatacap",
-    ticker: "TATACAP",
-    name: "TATA CAPITAL LIMITED",
-    price: "₹950",
-    change: "+2.15%",
-    logo: (
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#005BAA]">
-        <span className="text-[10px] font-extrabold tracking-tight text-white">
-          TATA
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "nse",
-    ticker: "NSE",
-    name: "NATIONAL STOCK EXCHANGE INDIA",
-    price: "₹6250",
-    change: "+1.85%",
-    logo: (
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-100/80">
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path d="M12 3L19 7.5V16.5L12 21L5 16.5V7.5L12 3Z" fill="#EA580C" />
-          <path d="M12 3L19 7.5L12 12L5 7.5L12 3Z" fill="#FBBF24" />
-          <path d="M12 12L19 7.5V16.5L12 21V12Z" fill="#1E3A8A" />
-        </svg>
-      </div>
-    ),
-  },
-  {
-    id: "hdbfin",
-    ticker: "HDBFIN",
-    name: "HDB FINANCIAL SERVICES LTD",
-    price: "₹1180",
-    change: "+3.42%",
-    logo: (
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#004C8F]">
-        <span className="text-[10px] font-extrabold tracking-tight text-white">
-          HDB
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "swiggy",
-    ticker: "SWIGGY",
-    name: "SWIGGY LIMITED",
-    price: "₹460",
-    change: "+1.92%",
-    logo: (
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#FC8019]">
-        <span className="text-xs font-black text-white">S</span>
-      </div>
-    ),
-  },
-];
+import { StockLogo } from "@/components/stock-logo";
+import { FEATURED_STOCKS } from "@/lib/featured-stocks";
 
 export function TrendingStocks() {
   return (
@@ -96,9 +22,9 @@ export function TrendingStocks() {
             </h3>
           </ScrollReveal>
 
-          {/* Stock Cards Grid - 2 cols on mobile */}
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {trendingStocks.map((stock, idx) => (
+          {/* Stock Cards Grid - 2 cols on mobile, 5 across on desktop */}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
+            {FEATURED_STOCKS.map((stock, idx) => (
               <ScrollReveal
                 key={stock.ticker}
                 variant="fade-up"
@@ -110,7 +36,8 @@ export function TrendingStocks() {
                   name={stock.name}
                   price={stock.price}
                   change={stock.change}
-                  logo={stock.logo}
+                  isPositive={stock.isPositive}
+                  logo={<StockLogo stock={stock} size="lg" />}
                 />
               </ScrollReveal>
             ))}

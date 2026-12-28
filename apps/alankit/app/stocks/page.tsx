@@ -18,12 +18,9 @@ const MAX_STOCK_PRICE = 7500;
 const SECTOR_OPTIONS = [
   "All Sectors",
   "Finance",
-  "Technology Services",
-  "Renewable Energy",
-  "Consumer Durables",
-  "Retail & Energy",
-  "Communications",
   "Infrastructure",
+  "Semiconductors",
+  "Quick Commerce",
 ];
 
 type TrendFilter = "all" | "gainers" | "losers";

@@ -1,140 +1,15 @@
 import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { StockLogo } from "@/components/stock-logo";
+import { FEATURED_STOCKS } from "@/lib/featured-stocks";
 
-const watchlistStocks = [
-  {
-    ticker: "TATACAP",
-    name: "TATA CAPITAL LIMITED",
-    price: "₹950",
-    change: "+2.15%",
-    featured: false,
-  },
-  {
-    ticker: "NSE",
-    name: "NATIONAL STOCK EXCHANGE OF INDIA LIMITED",
-    price: "₹6250",
-    change: "+1.85%",
-    featured: true,
-  },
-  {
-    ticker: "HDBFIN",
-    name: "HDB FINANCIAL SERVICES LTD",
-    price: "₹1180",
-    change: "+3.42%",
-    featured: false,
-  },
-  {
-    ticker: "SWIGGY",
-    name: "SWIGGY LIMITED",
-    price: "₹460",
-    change: "+1.92%",
-    featured: false,
-  },
-];
+const watchlistStocks = FEATURED_STOCKS.slice(0, 4).map((stock, index) => ({
+  ...stock,
+  featured: index === 1,
+}));
 
-function WatchlistMark({
-  ticker,
-  featured = false,
-}: {
-  ticker: string;
-  featured?: boolean;
-}) {
-  const box = featured ? "size-10" : "size-8";
-
-  if (ticker === "TATACAP") {
-    return (
-      <div
-        className={`flex ${box} shrink-0 items-center justify-center rounded-full bg-[#1B4FA0]`}
-      >
-        <span
-          className={`${featured ? "text-[8px]" : "text-[7px]"} font-extrabold tracking-tight text-white`}
-        >
-          TATA
-        </span>
-      </div>
-    );
-  }
-
-  if (ticker === "NSE") {
-    return (
-      <div
-        className={`flex ${box} shrink-0 items-center justify-center rounded-full bg-zinc-100`}
-      >
-        <svg
-          width={featured ? 20 : 17}
-          height={featured ? 20 : 17}
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <rect
-            x="3.5"
-            y="4"
-            width="7"
-            height="7"
-            rx="1.2"
-            transform="rotate(40 7 7.5)"
-            fill="#EF4444"
-          />
-          <rect
-            x="12.5"
-            y="6"
-            width="7"
-            height="7"
-            rx="1.2"
-            transform="rotate(-35 16 9.5)"
-            fill="#2563EB"
-          />
-          <rect
-            x="5.5"
-            y="12.5"
-            width="6.5"
-            height="6.5"
-            rx="1.2"
-            transform="rotate(20 8.75 15.75)"
-            fill="#10B981"
-          />
-          <rect
-            x="13.5"
-            y="14"
-            width="5.5"
-            height="5.5"
-            rx="1.2"
-            transform="rotate(65 16.25 16.75)"
-            fill="#F59E0B"
-          />
-        </svg>
-      </div>
-    );
-  }
-
-  if (ticker === "HDBFIN") {
-    return (
-      <div
-        className={`flex ${box} shrink-0 items-center justify-center rounded-full bg-[#0B3B8C]`}
-      >
-        <span
-          className={`${featured ? "text-[8px]" : "text-[7px]"} font-extrabold tracking-tight text-white`}
-        >
-          HDB
-        </span>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={`flex ${box} shrink-0 items-center justify-center rounded-full bg-[#FC8019]`}
-    >
-      <span
-        className={`${featured ? "text-base" : "text-sm"} font-black text-white`}
-      >
-        S
-      </span>
-    </div>
-  );
-}
+const mainWatchlistStock = watchlistStocks[0];
 
 export function FeaturesSection() {
   return (
@@ -172,13 +47,13 @@ export function FeaturesSection() {
                       className="relative z-10 -mx-5 my-1.5 flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.15)] ring-1 ring-black/5"
                     >
                       <div className="flex min-w-0 items-center gap-3.5">
-                        <WatchlistMark ticker={stock.ticker} featured />
+                        <StockLogo stock={stock} size="lg" />
                         <div className="min-w-0">
                           <p className="text-sm font-bold text-zinc-900 leading-tight">
                             {stock.ticker}
                           </p>
                           <p className="truncate text-xs text-zinc-400">
-                            {stock.name}
+                            {stock.shortName}
                           </p>
                         </div>
                       </div>
@@ -186,7 +61,11 @@ export function FeaturesSection() {
                         <p className="text-sm font-bold text-zinc-900">
                           {stock.price}
                         </p>
-                        <span className="mt-1 inline-flex items-center rounded-md bg-emerald-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        <span
+                          className={`mt-1 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-white ${
+                            stock.isPositive ? "bg-emerald-500" : "bg-rose-500"
+                          }`}
+                        >
                           {stock.change}
                         </span>
                       </div>
@@ -197,13 +76,13 @@ export function FeaturesSection() {
                       className="flex items-center justify-between px-5 py-2.5 opacity-80"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <WatchlistMark ticker={stock.ticker} />
+                        <StockLogo stock={stock} size="sm" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-zinc-900 leading-tight">
                             {stock.ticker}
                           </p>
                           <p className="truncate text-[10px] uppercase tracking-tight text-zinc-400">
-                            {stock.name}
+                            {stock.shortName}
                           </p>
                         </div>
                       </div>
@@ -211,7 +90,11 @@ export function FeaturesSection() {
                         <p className="text-xs font-semibold text-zinc-900">
                           {stock.price}
                         </p>
-                        <span className="mt-1 inline-flex items-center rounded bg-emerald-500 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                        <span
+                          className={`mt-1 inline-flex items-center rounded px-1.5 py-0.5 text-[9px] font-semibold text-white ${
+                            stock.isPositive ? "bg-emerald-500" : "bg-rose-500"
+                          }`}
+                        >
                           {stock.change}
                         </span>
                       </div>
@@ -343,7 +226,11 @@ export function FeaturesSection() {
                         <span className="text-xs font-semibold text-zinc-900">
                           {stock.price}
                         </span>
-                        <span className="inline-flex items-center rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        <span
+                          className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold text-white ${
+                            stock.isPositive ? "bg-emerald-500" : "bg-rose-500"
+                          }`}
+                        >
                           {stock.change}
                         </span>
                       </span>
@@ -351,18 +238,18 @@ export function FeaturesSection() {
                   );
                 })}
 
-                {/* Top Main Card: TATACAP */}
+                {/* Top Main Card */}
                 <div className="relative z-40 rounded-2xl bg-white p-6 shadow-[0_14px_34px_rgba(0,0,0,0.2)]">
                   {/* Top Row: Mark + Ticker/Name + Sparkline */}
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <WatchlistMark ticker="TATACAP" featured />
+                      <StockLogo stock={mainWatchlistStock} size="lg" />
                       <div className="min-w-0">
                         <p className="text-base font-semibold leading-tight text-zinc-900">
-                          TATACAP
+                          {mainWatchlistStock.ticker}
                         </p>
                         <p className="truncate text-[10px] uppercase text-zinc-400">
-                          TATA CAPITAL LIMITED
+                          {mainWatchlistStock.shortName}
                         </p>
                       </div>
                     </div>
@@ -407,13 +294,19 @@ export function FeaturesSection() {
                     <div className="flex items-center justify-between text-xs sm:text-sm">
                       <span className="text-zinc-400">Price</span>
                       <span className="font-semibold text-zinc-900">
-                        ₹950
+                        {mainWatchlistStock.price}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-xs sm:text-sm">
                       <span className="text-zinc-400">Total Return</span>
-                      <span className="inline-flex items-center rounded-md bg-emerald-500 px-1.5 py-0.5 text-[11px] font-semibold text-white">
-                        +2.15%
+                      <span
+                        className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white ${
+                          mainWatchlistStock.isPositive
+                            ? "bg-emerald-500"
+                            : "bg-rose-500"
+                        }`}
+                      >
+                        {mainWatchlistStock.change}
                       </span>
                     </div>
                   </div>
