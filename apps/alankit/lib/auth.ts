@@ -37,17 +37,28 @@ export async function authRequest<T = AuthResponse>(path: string, body?: Record<
   } catch {
     fingerprint = "browser-storage-unavailable";
   }
-  const response = await fetch(`/api/auth/${path}`, {
-    method: body ? "POST" : "GET",
-    credentials: "include",
-    cache: "no-store",
-    signal: AbortSignal.timeout(30000),
-    headers: {
-      "x-device-fingerprint": fingerprint,
-      ...(body ? { "Content-Type": "application/json", "x-idempotency-key": crypto.randomUUID() } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`/api/auth/${path}`, {
+      method: body ? "POST" : "GET",
+      credentials: "include",
+      cache: "no-store",
+      signal: AbortSignal.timeout(30000),
+      headers: {
+        "x-device-fingerprint": fingerprint,
+        ...(body ? { "Content-Type": "application/json", "x-idempotency-key": crypto.randomUUID() } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    if (
+      error instanceof DOMException &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
+    ) {
+      throw new Error("The login service took too long to respond. Please try again.");
+    }
+    throw error;
+  }
   const data = await response.json().catch(() => null);
   if (response.status >= 500) {
     throw new Error("The login service is temporarily unavailable. Please try again shortly.");
