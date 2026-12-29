@@ -167,8 +167,8 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-svh flex-col bg-slate-100 font-sans text-zinc-900">
       <Header />
-      <div className="flex flex-1 flex-col p-0 md:p-5 lg:p-8">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-1 overflow-hidden bg-white md:rounded-3xl md:border md:border-slate-200 md:shadow-sm">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col p-0 md:px-6 md:py-5 lg:px-10 lg:py-8">
+        <div className="flex w-full flex-1 overflow-hidden bg-white md:rounded-3xl md:border md:border-slate-200 md:shadow-sm">
         <div className="relative hidden w-[46%] shrink-0 md:block">
           <ImageSlider
             images={loginSlides}
