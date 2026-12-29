@@ -10,6 +10,8 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import SpotlightCard from "@/components/prequel-spotlight-card";
+import { STOCK_SPOTLIGHT_PROPS } from "@/components/stock-preview";
 
 const stats = [
   { value: "50+", label: "Unlisted companies tracked" },
@@ -83,15 +85,16 @@ export default function AboutPage() {
             <ScrollReveal variant="fade-up" delayMs={120}>
               <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {stats.map((stat) => (
-                  <div
+                  <SpotlightCard
                     key={stat.label}
+                    {...STOCK_SPOTLIGHT_PROPS}
                     className="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-4"
                   >
                     <p className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">
                       {stat.value}
                     </p>
                     <p className="mt-1 text-xs text-zinc-500">{stat.label}</p>
-                  </div>
+                  </SpotlightCard>
                 ))}
               </div>
             </ScrollReveal>
