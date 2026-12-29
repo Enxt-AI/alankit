@@ -10,6 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import SpotlightCard from "@/components/prequel-spotlight-card";
 import { StockChart } from "@/components/stock-chart";
 import { StockGaugeMeter } from "@/components/stock-gauge-meter";
 import { StockDetailsSections } from "@/components/stock-details-sections";
@@ -146,91 +147,108 @@ async function StockDetailsContent({
 
   return (
     <div className="mx-auto max-w-7xl px-6 lg:px-10">
-      {/* Overlapping Circular Stock Logo */}
-      <div className="relative z-10 -mt-10 sm:-mt-11 inline-block">
-        <StockAvatar stock={stock} />
-      </div>
+      {/* SpotlightCard header (PrequelUI spotlight on white card) */}
+      <SpotlightCard
+        color="rgba(37,99,235,0.16)"
+        size={320}
+        intensity={1}
+        className="mt-6 w-full rounded-3xl border-gray-200 p-6 sm:p-8"
+      >
+        {/* Circular Stock Logo */}
+        <div className="mb-4 sm:mb-6">
+          <StockAvatar stock={stock} />
+        </div>
 
-      {/* 2-Column Layout: Left (Header + Chart + Key Stats + About + News) | Right (Gauge Meters + Related Stocks) */}
+        <ScrollReveal variant="fade-up">
+          {/* Breadcrumb Navigation */}
+          <Breadcrumb className="mb-3">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  render={<Link href="/" />}
+                  className="text-gray-600 hover:text-gray-900"
+                >
+                  Home
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="text-gray-400" />
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  render={<Link href="/stocks" />}
+                  className="text-gray-600 hover:text-gray-900"
+                >
+                  Stocks
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="text-gray-400" />
+              <BreadcrumbItem>
+                <BreadcrumbPage className="text-gray-400">
+                  {stock.name}
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+
+          {/* Ticker Badge + Company Name */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center rounded-md bg-[#0E171B] px-2.5 py-1 text-xs font-medium text-white uppercase">
+              {stock.ticker}
+            </span>
+            <h1 className="text-lg font-medium tracking-tight text-gray-900 uppercase sm:text-xl">
+              {stock.name}
+            </h1>
+          </div>
+
+          {/* Price + Currency + Change */}
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-2xl font-bold tracking-tight text-gray-900 sm:text-[28px]">
+              ₹{stock.price.toLocaleString("en-IN")}
+            </span>
+            <span className="text-xs font-medium text-gray-500">
+              per share
+            </span>
+            <span
+              className={`text-xs sm:text-sm font-medium ${
+                stock.isPositive ? "text-emerald-600" : "text-rose-500"
+              }`}
+            >
+              {stock.changeAmount} ({stock.changePercent})
+            </span>
+          </div>
+
+          {/* Trading metadata */}
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] sm:text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              {stock.status}
+            </span>
+            <span>
+              <span className="text-gray-500">CIN:</span>{" "}
+              <span className="font-mono text-gray-800">{stock.cin}</span>
+            </span>
+            <span>
+              <span className="text-gray-500">Sector:</span>{" "}
+              <span className="text-gray-800">
+                {stock.companyProfile.sector}
+              </span>
+            </span>
+            <span>
+              <span className="text-gray-500">Min. order:</span>{" "}
+              <span className="text-gray-800">{stock.minimumOrder}</span>
+            </span>
+            <span>
+              <span className="text-gray-500">Updated:</span>{" "}
+              <span className="text-gray-800">{stock.lastUpdated}</span>
+            </span>
+          </div>
+          <StockActions stockId={stock.id} ticker={stock.ticker} />
+        </ScrollReveal>
+      </SpotlightCard>
+
+      {/* 2-Column Layout: Left (Chart + Key Statistics + About + News) | Right (Gauge Meters + Related Stocks) */}
       <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
         {/* Left Column */}
         <div className="lg:col-span-8">
-          <ScrollReveal variant="fade-up">
-            {/* Breadcrumb Navigation */}
-            <Breadcrumb className="mb-3">
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link href="/" />}>
-                    Home
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link href="/stocks" />}>
-                    Stocks
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{stock.name}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-
-            {/* Ticker Badge + Company Name */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center rounded-md bg-[#0E171B] px-2.5 py-1 text-xs font-medium text-white uppercase">
-                {stock.ticker}
-              </span>
-              <h1 className="text-lg font-medium tracking-tight text-zinc-900 uppercase sm:text-xl">
-                {stock.name}
-              </h1>
-            </div>
-
-            {/* Price + Currency + Change */}
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl font-medium tracking-tight text-zinc-900 sm:text-[28px]">
-                ₹{stock.price.toLocaleString("en-IN")}
-              </span>
-              <span className="text-xs font-medium text-zinc-500">
-                per share
-              </span>
-              <span
-                className={`text-xs sm:text-sm font-medium ${
-                  stock.isPositive ? "text-[#4D9A78]" : "text-[#C8524B]"
-                }`}
-              >
-                {stock.changeAmount} ({stock.changePercent})
-              </span>
-            </div>
-
-            {/* Trading metadata */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] sm:text-xs text-zinc-500">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700">
-                <span className="size-1.5 rounded-full bg-emerald-500" />
-                {stock.status}
-              </span>
-              <span>
-                <span className="text-zinc-400">CIN:</span>{" "}
-                <span className="font-mono text-zinc-700">{stock.cin}</span>
-              </span>
-              <span>
-                <span className="text-zinc-400">Sector:</span>{" "}
-                <span className="text-zinc-700">
-                  {stock.companyProfile.sector}
-                </span>
-              </span>
-              <span>
-                <span className="text-zinc-400">Min. order:</span>{" "}
-                <span className="text-zinc-700">{stock.minimumOrder}</span>
-              </span>
-              <span>
-                <span className="text-zinc-400">Updated:</span>{" "}
-                <span className="text-zinc-700">{stock.lastUpdated}</span>
-              </span>
-            </div>
-            <StockActions stockId={stock.id} ticker={stock.ticker} />
-          </ScrollReveal>
 
           {/* Standalone Stock Graph Component */}
           <ScrollReveal variant="fade-up" delayMs={120} className="mt-6">
@@ -317,61 +335,6 @@ export default function StockDetailsPage({
       <Header />
 
       <main className="flex-1 pb-24">
-        {/* Top Dark Banner with Geometric Watermark */}
-        <div className="relative h-40 sm:h-48 w-full overflow-hidden bg-[#0E171B]">
-          <div
-            className="pointer-events-none select-none absolute -right-12 top-1/2 -translate-y-1/2"
-            aria-hidden="true"
-          >
-            <svg
-              className="size-[320px] sm:size-[420px] text-[#1C262B]"
-              viewBox="0 0 400 400"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <g
-                stroke="currentColor"
-                strokeWidth="34"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect
-                  x="72"
-                  y="72"
-                  width="128"
-                  height="128"
-                  rx="48"
-                  transform="rotate(-45 136 136)"
-                />
-                <rect
-                  x="200"
-                  y="72"
-                  width="128"
-                  height="128"
-                  rx="48"
-                  transform="rotate(45 264 136)"
-                />
-                <rect
-                  x="72"
-                  y="200"
-                  width="128"
-                  height="128"
-                  rx="48"
-                  transform="rotate(45 136 264)"
-                />
-                <rect
-                  x="200"
-                  y="200"
-                  width="128"
-                  height="128"
-                  rx="48"
-                  transform="rotate(-45 264 264)"
-                />
-              </g>
-            </svg>
-          </div>
-        </div>
-
         {/* Suspense Boundary for Dynamic Route Params */}
         <Suspense fallback={<StockDetailsSkeleton />}>
           <StockDetailsContent params={params} />

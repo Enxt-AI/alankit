@@ -8,7 +8,7 @@ import { Footer } from "@/components/footer";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { allStocks } from "@/lib/stocks-directory";
 import { STOCK_SPOTLIGHT_PROPS } from "@/components/stock-preview";
-import SpotlightCard from "@/components/SpotlightCard";
+import SpotlightCard from "@/components/prequel-spotlight-card";
 import { StockPreview } from "@/components/stock-preview";
 import { StockPreviewCard } from "@/components/stock-preview-card";
 

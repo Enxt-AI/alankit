@@ -1,4 +1,4 @@
-import SpotlightCard from "@/components/SpotlightCard";
+import SpotlightCard from "@/components/prequel-spotlight-card";
 import { STOCK_SPOTLIGHT_PROPS } from "@/components/stock-preview";
 import { StockPreview } from "@/components/stock-preview";
 import { StockLogo } from "@/components/stock-logo";

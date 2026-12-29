@@ -62,7 +62,7 @@ export function StockActions({
         </Link>
         <Link
           href={`/support?topic=sell&stock=${encodeURIComponent(ticker)}`}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-[#2563EB]"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-zinc-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-[#2563EB]"
         >
           <IndianRupee className="size-4" />
           Sell
@@ -72,7 +72,7 @@ export function StockActions({
           onClick={toggleWatchlist}
           disabled={!isLoaded}
           aria-pressed={isSaved}
-          className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors disabled:opacity-60 ${isSaved ? "border-blue-200 bg-blue-50 text-[#2563EB]" : "border-zinc-200 bg-white text-zinc-700 hover:border-blue-200 hover:bg-blue-50 hover:text-[#2563EB]"}`}
+          className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors disabled:opacity-60 ${isSaved ? "border-blue-200 bg-blue-50 text-[#2563EB]" : "border-gray-300 bg-white text-zinc-700 hover:border-blue-200 hover:bg-blue-50 hover:text-[#2563EB]"}`}
         >
           {isSaved ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
           {isSaved ? "Added to Watchlist" : "Add to Watchlist"}

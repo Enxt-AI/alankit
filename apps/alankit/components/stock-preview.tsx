@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import SpotlightCard from "@/components/SpotlightCard";
+import SpotlightCard from "@/components/prequel-spotlight-card";
 import {
   PreviewCard,
   PreviewCardPopup,
@@ -10,18 +10,9 @@ import { findStockById } from "@/lib/stocks-data";
 import { getDirectoryStockById } from "@/lib/stocks-directory";
 
 export const STOCK_SPOTLIGHT_PROPS = {
-  theme: "light",
-  spotlightColor: "#2563EB",
-  intensity: 0.12,
-  spotlightSize: 240,
-  softness: 0.7,
-  shape: "circle",
-  borderGlow: 0.6,
-  proximity: 80,
-  smoothing: 0.3,
-  grain: 0,
-  ambient: false,
-  flare: true,
+  color: "rgba(37,99,235,0.16)",
+  size: 320,
+  intensity: 1,
 } as const;
 
 const SPARKLINE_WIDTH = 240;

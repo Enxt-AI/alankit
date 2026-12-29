@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import SpotlightCard from "@/components/SpotlightCard";
+import SpotlightCard from "@/components/prequel-spotlight-card";
 import {
   STOCK_SPOTLIGHT_PROPS,
   StockPreview,
