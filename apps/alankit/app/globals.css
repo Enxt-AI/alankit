@@ -130,3 +130,19 @@
     @apply font-sans;
   }
 }
+
+@keyframes stock-chart-line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stock-chart-line--draw {
+    stroke-dasharray: 1;
+    animation: stock-chart-line-draw 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}

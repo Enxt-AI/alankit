@@ -55,7 +55,14 @@ export function StockChart({
   isPositive,
 }: StockChartProps) {
   const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>("Monthly");
+  const [hasChangedTimeframe, setHasChangedTimeframe] = useState(false);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+
+  const selectTimeframe = (timeframe: Timeframe) => {
+    if (timeframe === selectedTimeframe) return;
+    setHasChangedTimeframe(true);
+    setSelectedTimeframe(timeframe);
+  };
 
   // Generate timeframe-specific variations while ending at currentPrice
   const activeSeries = useMemo(() => {
@@ -156,7 +163,7 @@ export function StockChart({
               <button
                 key={tf}
                 type="button"
-                onClick={() => setSelectedTimeframe(tf)}
+                onClick={() => selectTimeframe(tf)}
                 className={`h-9 min-w-[38px] rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer ${
                   isSelected
                     ? "bg-[#0E171B] text-white"
@@ -189,6 +196,11 @@ export function StockChart({
           >
             {/* Price Line */}
             <polyline
+              key={selectedTimeframe}
+              pathLength={1}
+              className={
+                hasChangedTimeframe ? "stock-chart-line--draw" : undefined
+              }
               fill="none"
               stroke="#4D9A78"
               strokeWidth="1.8"
