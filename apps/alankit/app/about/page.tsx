@@ -88,6 +88,7 @@ export default function AboutPage() {
                   <SpotlightCard
                     key={stat.label}
                     {...STOCK_SPOTLIGHT_PROPS}
+                    borderGlow
                     className="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-4"
                   >
                     <p className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">

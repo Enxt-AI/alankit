@@ -43,7 +43,18 @@ export type SpotlightCardProps = React.ComponentProps<"div"> & {
   intensity?: number;
   /** Keep the spotlight visible and centred without hovering. @default false */
   alwaysOn?: boolean;
+  /** Show a cursor-following glow ring around the card border. @default false */
+  borderGlow?: boolean;
+  /** Colour of the border glow ring. @default rgba(37,99,235,0.85) */
+  borderGlowColor?: string;
 };
+
+const RING_MASK = {
+  WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+  WebkitMaskComposite: "xor",
+  mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+  maskComposite: "exclude",
+} as const;
 
 /**
  * A surface with a soft spotlight that follows the pointer. The glow is a
@@ -56,6 +67,8 @@ export function SpotlightCard({
   size = 320,
   intensity = 1,
   alwaysOn = false,
+  borderGlow = false,
+  borderGlowColor = "rgba(37,99,235,0.85)",
   className,
   children,
   style,
@@ -81,6 +94,7 @@ export function SpotlightCard({
   const [active, setActive] = React.useState(alwaysOn);
 
   const gradient = useMotionTemplate`radial-gradient(${size}px circle at ${springX}px ${springY}px, ${color}, transparent 68%)`;
+  const borderGradient = useMotionTemplate`radial-gradient(${Math.max(120, Math.round(size * 0.5))}px circle at ${springX}px ${springY}px, ${borderGlowColor}, transparent 100%)`;
 
   const place = React.useCallback(
     (clientX: number, clientY: number) => {
@@ -95,6 +109,7 @@ export function SpotlightCard({
   );
 
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActive(alwaysOn);
   }, [alwaysOn]);
 
@@ -112,7 +127,8 @@ export function SpotlightCard({
       ref={ref}
       data-slot="spotlight-card"
       className={cn(
-        "relative isolate overflow-hidden rounded-2xl border bg-card text-card-foreground",
+        "relative isolate rounded-2xl border bg-card text-card-foreground",
+        borderGlow ? "overflow-visible" : "overflow-hidden",
         className,
       )}
       style={style}
@@ -142,6 +158,26 @@ export function SpotlightCard({
         transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
         style={{ background: gradient }}
       />
+      {borderGlow && (
+        <>
+          <motion.span
+            aria-hidden="true"
+            data-slot="spotlight-card-border-halo"
+            className="pointer-events-none absolute -inset-[3px] -z-10 rounded-[inherit] p-[3px] blur-[6px]"
+            animate={{ opacity: active || alwaysOn ? 0.6 : 0 }}
+            transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            style={{ ...RING_MASK, background: borderGradient }}
+          />
+          <motion.span
+            aria-hidden="true"
+            data-slot="spotlight-card-border-glow"
+            className="pointer-events-none absolute -inset-px z-20 rounded-[inherit] p-px"
+            animate={{ opacity: active || alwaysOn ? intensity : 0 }}
+            transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            style={{ ...RING_MASK, background: borderGradient }}
+          />
+        </>
+      )}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[linear-gradient(180deg,rgba(255,255,255,0.05),transparent_42%)]"
