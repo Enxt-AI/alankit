@@ -361,7 +361,7 @@ export function Header() {
               </>
             )}
 
-            {!isAuthenticated && pathname !== "/login" && (
+            {isAuthenticated === false && pathname !== "/login" && (
               <Link
                 href="/login"
                 className={`h-9 px-4 text-[13px] ${signInButtonClass}`}
@@ -397,7 +397,7 @@ export function Header() {
                   <User className="size-[18px]" strokeWidth={1.75} />
                 </Link>
               </>
-            ) : pathname !== "/login" ? (
+            ) : isAuthenticated === false && pathname !== "/login" ? (
               <Link
                 href="/login"
                 className={`h-9 px-3.5 text-[13px] ${signInButtonClass}`}

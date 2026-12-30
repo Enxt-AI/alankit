@@ -126,12 +126,22 @@ export async function logout(): Promise<void> {
   window.dispatchEvent(new CustomEvent("alankit-session-change", { detail: false }));
 }
 
-export function useAuthSession() {
-  const [authenticated, setAuthenticated] = useState(false);
+export function useAuthSession(): boolean | null {
+  // Start from the last confirmed state so remounting Header on client-side
+  // navigation does not briefly render the signed-out controls.
+  const [authenticated, setAuthenticated] = useState<boolean | null>(() =>
+    typeof window === "undefined" ? null : sessionCache?.authenticated ?? null
+  );
   useEffect(() => {
     let active = true;
-    const update = () => { void refreshSession(false).then(value => { if (active) setAuthenticated(value); }); };
-    const changed = (event: Event) => setAuthenticated((event as CustomEvent<boolean>).detail === true);
+    const update = () => {
+      void refreshSession(false).then(value => {
+        if (active) setAuthenticated(value);
+      });
+    };
+    const changed = (event: Event) => {
+      setAuthenticated((event as CustomEvent<boolean>).detail === true);
+    };
     window.addEventListener("alankit-session-change", changed);
     window.addEventListener("focus", update);
     update();
