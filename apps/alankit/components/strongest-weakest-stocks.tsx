@@ -27,6 +27,7 @@ function StockListCard({ title, items }: { title: string; items: FeaturedStock[]
           >
             <SpotlightCard
               {...STOCK_SPOTLIGHT_PROPS}
+              borderGlow
               className="flex items-center justify-between gap-3 rounded-xl p-3.5 transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:gap-4 sm:p-4"
             >
               {/* Left: Logo + Company Name & Ticker */}

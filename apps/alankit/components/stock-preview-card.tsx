@@ -36,6 +36,7 @@ export function StockPreviewCard({
     >
       <SpotlightCard
         {...STOCK_SPOTLIGHT_PROPS}
+        borderGlow
         className="flex h-full flex-col justify-between rounded-xl p-3.5 transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none sm:p-5"
       >
         {/* Top: Logo + Ticker & Company Name */}
