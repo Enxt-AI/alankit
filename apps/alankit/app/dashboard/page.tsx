@@ -824,11 +824,11 @@ function DashboardView() {
                 <>
                   <Link href="/" className="flex min-w-0 items-center" aria-label="unlistedscripts home">
                     <Image
-                      src="/logo-unlistedscripts.png"
+                      src="/logo2.png"
                       alt="unlistedscripts"
-                      width={192}
-                      height={49}
-                      className="h-7 w-auto max-w-[132px] object-contain"
+                      width={224}
+                      height={32}
+                      className="h-6 w-auto max-w-[150px] object-contain"
                     />
                   </Link>
                   <button

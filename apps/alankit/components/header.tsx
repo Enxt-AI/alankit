@@ -51,7 +51,7 @@ const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 const signInButtonClass = `inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2563EB] font-medium text-white transition-colors hover:bg-[#1D4ED8] ${focusRing}`;
 const ghostIconButtonClass = `inline-flex shrink-0 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 ${focusRing}`;
-const logoClassName = "h-8 w-auto max-w-[168px] object-contain sm:h-9 lg:h-10";
+const logoClassName = "h-6 w-auto max-w-[140px] object-contain sm:h-7 sm:max-w-[180px] md:max-w-[196px] lg:h-8 lg:max-w-[224px]";
 
 export function Header() {
   const isAuthenticated = useAuthSession();
@@ -233,10 +233,10 @@ export function Header() {
               aria-label="UnlistedScripts home"
             >
               <Image
-                src="/logo-unlistedscripts.png"
+                src="/logo2.png"
                 alt="unlistedscripts"
-                width={192}
-                height={49}
+                width={224}
+                height={32}
                 className={logoClassName}
                 priority
               />
@@ -441,10 +441,10 @@ export function Header() {
             aria-label="UnlistedScripts home"
           >
             <Image
-              src="/logo-unlistedscripts.png"
+              src="/logo2.png"
               alt="unlistedscripts"
-              width={192}
-              height={49}
+              width={224}
+              height={32}
               className={logoClassName}
             />
           </Link>
