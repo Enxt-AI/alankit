@@ -152,6 +152,7 @@ async function StockDetailsContent({
         color="rgba(37,99,235,0.16)"
         size={320}
         intensity={1}
+        borderGlow
         className="mt-6 w-full rounded-3xl border-gray-200 p-6 sm:p-8"
       >
         {/* Circular Stock Logo */}
