@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     agentUpgrade: "security",
   },
+  images: {
+    localPatterns: [
+      {
+        pathname: "/logo2.png",
+        search: "?v=2",
+      },
+    ],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

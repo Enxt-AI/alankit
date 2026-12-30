@@ -28,9 +28,6 @@ const logoFont = Pacifico({
 export const metadata: Metadata = {
   title: "UnlistedScripts — Buy & Track Unlisted Shares",
   description: "Discover, track and invest in unlisted shares with live prices and secure checkout.",
-  icons: {
-    icon: "/icon.svg",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

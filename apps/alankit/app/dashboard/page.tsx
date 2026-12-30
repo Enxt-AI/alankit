@@ -824,7 +824,7 @@ function DashboardView() {
                 <>
                   <Link href="/" className="flex min-w-0 items-center" aria-label="unlistedscripts home">
                     <Image
-                      src="/logo2.png"
+                      src="/logo2.png?v=2"
                       alt="unlistedscripts"
                       width={224}
                       height={32}

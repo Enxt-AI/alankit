@@ -43,7 +43,7 @@ export class EmailService {
   private get logoUrl(): string {
     const explicit = (process.env.EMAIL_LOGO_URL || "").trim();
     if (explicit) return explicit;
-    return this.appUrl ? `${this.appUrl}/logo.png` : "";
+    return this.appUrl ? `${this.appUrl}/logo2.png` : "";
   }
 
   // Brand Colors & Assets

@@ -233,7 +233,7 @@ export function Header() {
               aria-label="UnlistedScripts home"
             >
               <Image
-                src="/logo2.png"
+                src="/logo2.png?v=2"
                 alt="unlistedscripts"
                 width={224}
                 height={32}
@@ -441,7 +441,7 @@ export function Header() {
             aria-label="UnlistedScripts home"
           >
             <Image
-              src="/logo2.png"
+              src="/logo2.png?v=2"
               alt="unlistedscripts"
               width={224}
               height={32}
